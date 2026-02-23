@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CampusConnect - Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #aaabae 0%, #9b9be2 50%, #435484 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Animated background stars */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(2px 2px at 50px 60px, white, rgba(255,255,255,.2)),
+        radial-gradient(2px 2px at 90px 10px, white, rgba(255,255,255,.3)),
+        radial-gradient(1px 1px at 130px 80px, white, rgba(255,255,255,.2)),
+        radial-gradient(1px 1px at 90px 10px, white, rgba(255,255,255,.3)),
+        radial-gradient(2px 2px at 130px 60px, white, rgba(255,255,255,.2)),
+        radial-gradient(2px 2px at 90px 130px, white, rgba(255,255,255,.3)),
+        radial-gradient(1px 1px at 30px 80px, white, rgba(255,255,255,.3));
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    animation: twinkleStar 15s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+@keyframes twinkleStar {
+    0% { opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { opacity: 0.3; }
+}
+
+/* Film strip border animation */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(90deg, #1a1a1a 0%, #1a1a1a 10%, transparent 10%, transparent 90%, #1a1a1a 90%, #1a1a1a 100%);
+    background-size: 40px 100%;
+    background-position: 0 0;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+    z-index: 10;
+    animation: filmStrip 20s linear infinite;
+}
+
+@keyframes filmStrip {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 0; }
+}
+
+.login-container {
+    width: 100%;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Movie theater lights */
+.theater-lights {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    z-index: 5;
+}
+
+.light {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffeb3b, #ff6b00);
+    box-shadow: 0 0 10px #ff6b00;
+    animation: lightFlicker 0.3s infinite;
+}
+
+.light:nth-child(1) { top: 10px; left: 10px; animation-delay: 0s; }
+.light:nth-child(2) { top: 10px; right: 10px; animation-delay: 0.1s; }
+.light:nth-child(3) { bottom: 10px; left: 10px; animation-delay: 0.2s; }
+.light:nth-child(4) { bottom: 10px; right: 10px; animation-delay: 0.3s; }
+
+@keyframes lightFlicker {
+    0%, 100% { opacity: 1; box-shadow: 0 0 10px #ff6b00; }
+    50% { opacity: 0.7; box-shadow: 0 0 5px #ff6b00; }
+}
+
+/* Login Selector Mode */
+.selector-mode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.selector-content {
+    animation: cameraZoom 1s ease-out;
+}
+
+@keyframes cameraZoom {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.selector-title {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 50px;
+    animation: titleDrop 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes titleDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) rotateX(90deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) rotateX(0);
+    }
+}
+
+.selector-title h1 {
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ff6b00, #ffeb3b, #ff6b00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    letter-spacing: 3px;
+    animation: titleGlow 2s ease-in-out infinite;
+}
+
+@keyframes titleGlow {
+    0%, 100% {
+        filter: drop-shadow(0 0 10px rgba(255, 107, 0, 0.5));
+    }
+    50% {
+        filter: drop-shadow(0 0 20px rgba(255, 235, 59, 0.8));
+    }
+}
+
+.selector-title p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    color: #ffeb3b;
+    animation: fadeInUp 1s ease-out 0.3s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 40px 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 235, 59, 0.3);
+    animation: cardSlideIn 0.6s ease-out backwards;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50px) rotateY(90deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) rotateY(0);
+    }
+}
+
+.login-card:nth-child(1) { animation-delay: 0.2s; }
+.login-card:nth-child(2) { animation-delay: 0.4s; }
+.login-card:nth-child(3) { animation-delay: 0.6s; }
+
+/* Spotlight effect */
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,235,59,0.5) 0%, transparent 70%);
+    animation: spotlight 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes spotlight {
+    0%, 100% {
+        transform: translate(0, 0);
+        opacity: 0.3;
+    }
+    50% {
+        transform: translate(25px, 25px);
+        opacity: 0.6;
+    }
+}
+
+.login-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: shimmer 3s infinite;
+    pointer-events: none;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.login-card:hover {
+    transform: translateY(-15px) scale(1.05);
+    box-shadow: 0 20px 50px rgba(255, 107, 0, 0.4), 0 0 30px rgba(255, 235, 59, 0.2);
+    border-color: #ffeb3b;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.card-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    animation: iconRotate 3s ease-in-out infinite;
+    z-index: 2;
+    position: relative;
+}
+
+@keyframes iconRotate {
+    0%, 100% {
+        transform: perspective(1000px) rotateY(0) rotateX(0);
+    }
+    50% {
+        transform: perspective(1000px) rotateY(10deg) rotateX(5deg);
+    }
+}
+
+.card-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #ffeb3b;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    z-index: 2;
+    position: relative;
+}
+
+.card-subtitle {
+    color: #bbb;
+    font-size: 0.95rem;
+    margin-bottom: 25px;
+    z-index: 2;
+    position: relative;
+}
+
+.card-button {
+    padding: 12px 30px;
+    font-weight: 700;
+    border: 2px solid #ffeb3b;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #ff6b00, #ffeb3b);
+    color: #000 !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Ripple effect from center */
+.card-button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+    z-index: -1;
+}
+
+.card-button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* Center glow pulse animation */
+.card-button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.3) 70%, transparent 100%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px #ffeb3b, 0 0 20px rgba(255, 235, 59, 0.6);
+    animation: centerPulse 1.5s ease-in-out infinite;
+    z-index: 2;
+}
+
+@keyframes centerPulse {
+    0%, 100% {
+        width: 15px;
+        height: 15px;
+        opacity: 1;
+        box-shadow: 0 0 10px #ffeb3b, 0 0 15px rgba(255, 235, 59, 0.6);
+    }
+    50% {
+        width: 30px;
+        height: 30px;
+        opacity: 0.6;
+        box-shadow: 0 0 20px #ffeb3b, 0 0 30px rgba(255, 235, 59, 0.4);
+    }
+}
+
+.card-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(255, 107, 0, 0.5);
+}
+
+/* Form Mode */
+.form-mode {
+    display: none;
+}
+
+.form-mode.active {
+    display: flex;
+}
+
+.form-container {
+    width: 100%;
+    max-width: 500px;
+    animation: filmRoll 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes filmRoll {
+    from {
+        opacity: 0;
+        transform: rotateY(-90deg) translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: rotateY(0) translateX(0);
+    }
+}
+
+.form-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 107, 0, 0.3);
+    border: 2px solid rgba(255, 107, 0, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInUp 0.6s ease-out 0.1s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-header h2 {
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ff6b00, #ffeb3b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-header p {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.form-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    animation: iconBounce 0.8s ease-out;
+}
+
+@keyframes iconBounce {
+    0% {
+        opacity: 0;
+        transform: scale(0) rotateZ(-180deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotateZ(0);
+    }
+}
+
+.form-icon.admin { color: #ff6b00; }
+.form-icon.student { color: #10b981; }
+.form-icon.parent { color: #ec4899; }
+
+.form-group {
+    margin-bottom: 20px;
+    animation: fadeInUp 0.6s ease-out backwards;
+}
+
+.form-group:nth-of-type(1) { animation-delay: 0.2s; }
+.form-group:nth-of-type(2) { animation-delay: 0.3s; }
+.form-group:nth-of-type(3) { animation-delay: 0.4s; }
+
+.form-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-control {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #ff6b00;
+    box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.15), 0 0 15px rgba(255, 107, 0, 0.3);
+    outline: none;
+    transform: translateY(-2px);
+}
+
+.form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 30px;
+    animation: fadeInUp 0.6s ease-out 0.5s both;
+}
+
+.btn-submit {
+    flex: 1;
+    padding: 12px;
+    font-weight: 700;
+    border: 2px solid #ffeb3b;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    color: #000;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ff6b00, #ffeb3b);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-submit::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+    transition: left 0.5s ease;
+}
+
+.btn-submit:hover::before {
+    left: 100%;
+}
+
+/* Center glow for submit button */
+.btn-submit::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 70%, transparent 100%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px #ffeb3b, 0 0 15px rgba(255, 235, 59, 0.7);
+    animation: centerPulseForm 1.5s ease-in-out infinite;
+    z-index: 2;
+}
+
+@keyframes centerPulseForm {
+    0%, 100% {
+        width: 10px;
+        height: 10px;
+        opacity: 1;
+        box-shadow: 0 0 8px #ffeb3b, 0 0 12px rgba(255, 235, 59, 0.6);
+    }
+    50% {
+        width: 24px;
+        height: 24px;
+        opacity: 0.5;
+        box-shadow: 0 0 15px #ffeb3b, 0 0 25px rgba(255, 235, 59, 0.4);
+    }
+}
+
+.btn-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(255, 107, 0, 0.4);
+}
+
+.btn-submit:active {
+    transform: translateY(-1px);
+}
+
+.btn-back {
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #ffeb3b;
+    color: #ffeb3b;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-back:hover {
+    background: rgba(255, 235, 59, 0.2);
+    border-color: #ffeb3b;
+    box-shadow: 0 0 15px rgba(255, 235, 59, 0.3);
+}
+
+.demo-info {
+    margin-top: 20px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(255, 235, 59, 0.1));
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #333;
+    text-align: center;
+    animation: slideUp 0.6s ease-out 0.6s both;
+    border: 1px solid rgba(255, 107, 0, 0.3);
+}
+
+.demo-info strong {
+    font-weight: 700;
+    color: #ff6b00;
+}
+
+.error-message {
+    background: #fee;
+    color: #c33;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    animation: shake 0.5s ease-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@media (max-width: 768px) {
+    .login-cards {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .selector-title h1 {
+        font-size: 2rem;
+    }
+    
+    .form-card {
+        padding: 30px 20px;
+    }
+    
+    .form-icon {
+        font-size: 2.5rem;
+    }
+}
+
+</style>
+<!-- Dynamic theme variables and overrides -->
+<style id="dynamic-theme">
+:root {
+    --accent1: #ff6b00;
+    --accent2: #ffeb3b;
+    --bg1: #aaabae;
+    --bg2: #9b9be2;
+    --bg3: #435484;
+    --card-border: rgba(255, 235, 59, 0.3);
+    --text-accent: #ffeb3b;
+}
+
+/* Override key styles using variables */
+body {
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+}
+.login-card {
+    border-color: var(--card-border) !important;
+}
+.card-title { color: var(--text-accent) !important; }
+.card-button {
+    border-color: var(--text-accent) !important;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2)) !important;
+}
+.form-header h2 { background: linear-gradient(135deg, var(--accent1), var(--accent2)) !important; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.btn-submit { background: linear-gradient(135deg, var(--accent1), var(--accent2)) !important; border-color: var(--text-accent) !important; }
+.form-icon.admin { color: var(--accent1) !important; }
+
+/* Theme picker UI */
+.theme-button {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent1);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    cursor: pointer;
+    z-index: 9999;
+}
+.theme-panel {
+    position: fixed;
+    right: 18px;
+    bottom: 78px;
+    width: 220px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 9999;
+    display: none;
+}
+.theme-panel h4 { margin: 0 0 8px 0; font-size: 14px; }
+.theme-preset { display: inline-block; width: 36px; height: 24px; margin: 6px 6px 0 0; border-radius: 6px; cursor: pointer; border: 2px solid rgba(0,0,0,0.06); }
+.theme-actions { margin-top: 10px; display:flex; gap:8px; }
+.theme-actions button { flex:1; padding:6px 8px; font-size:13px; }
+</style>
+</head>
+
+<body>
+
+<!-- Theater lights animation -->
+<div class="theater-lights">
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+</div>
+
+<div class="login-container">
+    <!-- Selector Mode -->
+    <div id="selectorMode" class="selector-mode">
+        <div class="selector-content">
+                <div class="selector-title">
+                <h1>CampusConnect</h1>
+                <p>Select your login type to continue</p>
+            </div>
+            
+            <div class="login-cards">
+                <!-- Admin Card -->
+                <div class="login-card admin-card" onclick="switchToForm('admin')">
+                    <div class="card-icon">👨‍💼</div>
+                    <div class="card-title">Admin</div>
+                    <div class="card-subtitle">Manage students and records</div>
+                    <button class="card-button">Login</button>
+                </div>
+                
+                <!-- Student Card -->
+                <div class="login-card student-card" onclick="switchToForm('student')">
+                    <div class="card-icon">👨‍🎓</div>
+                    <div class="card-title">Student</div>
+                    <div class="card-subtitle">View your results</div>
+                    <button class="card-button">Login</button>
+                </div>
+                
+                <!-- Parent Card -->
+                <div class="login-card parent-card" onclick="switchToForm('parent')">
+                    <div class="card-icon">👨‍👩‍👦</div>
+                    <div class="card-title">Parent</div>
+                    <div class="card-subtitle">View student progress</div>
+                    <button class="card-button">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Form Mode -->
+    <div id="formMode" class="form-mode">
+        <div class="form-container">
+            <div class="form-card">
+                <div class="form-header">
+                    <div id="formIcon" class="form-icon admin"></div>
+                    <h2 id="formTitle">Admin Login</h2>
+                    <p id="formSubtitle">Enter your credentials</p>
+                </div>
+                
+                {% if error_message %}
+                <div class="error-message">{{ error_message }}</div>
+                {% endif %}
+                
+                <form id="loginForm" method="post">
+                    <input type="hidden" name="login_type" id="loginType" value="admin">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" placeholder="Enter your username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div id="regField" class="form-group" style="display:none;">
+                        <label class="form-label">Registration Number</label>
+                        <input type="text" class="form-control" name="reg" placeholder="e.g., 2401001">
+                    </div>
+                    <div id="forgotLink" style="display:none; margin-top:10px;">
+                        <a href="/forgot_password">Forgot Password?</a>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button type="button" class="btn-back" onclick="backToSelector()">← Back</button>
+                        <button type="submit" class="btn-submit admin" id="submitBtn">Login</button>
+                    </div>
+                </form>
+                
+                <div id="demoInfo" class="demo-info">
+                    <strong>Demo Credentials:</strong><br>
+                    <span id="demoText">Username: admin | Password: admin123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Theme picker button + panel -->
+<div class="theme-button" id="themeButton" title="Change theme">🎨</div>
+<div class="theme-panel" id="themePanel">
+    <h4>Theme Presets</h4>
+    <div id="presets">
+        <div class="theme-preset" data-name="default" style="background: linear-gradient(90deg,#ff6b00,#ffeb3b);" title="Default"></div>
+        <div class="theme-preset" data-name="ocean" style="background: linear-gradient(90deg,#0ea5e9,#0369a1);" title="Ocean"></div>
+        <div class="theme-preset" data-name="forest" style="background: linear-gradient(90deg,#10b981,#065f46);" title="Forest"></div>
+        <div class="theme-preset" data-name="midnight" style="background: linear-gradient(90deg,#334155,#0f172a);" title="Midnight"></div>
+    </div>
+    <div style="margin-top:10px;">
+        <label style="font-size:12px">Primary color</label>
+        <input type="color" id="primaryColor" style="width:100%; height:34px; border-radius:6px; border:1px solid #ddd;" />
+    </div>
+    <div class="theme-actions">
+        <button id="applyBtn" class="btn btn-sm btn-primary">Apply</button>
+        <button id="resetBtn" class="btn btn-sm btn-outline-secondary">Reset</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function switchToForm(type) {
+    const selectorMode = document.getElementById('selectorMode');
+    const formMode = document.getElementById('formMode');
+    const formIcon = document.getElementById('formIcon');
+    const formTitle = document.getElementById('formTitle');
+    const formSubtitle = document.getElementById('formSubtitle');
+    const loginType = document.getElementById('loginType');
+    const submitBtn = document.getElementById('submitBtn');
+    const regField = document.getElementById('regField');
+    const demoText = document.getElementById('demoText');
+    
+    selectorMode.style.display = 'none';
+    formMode.classList.add('active');
+    
+    loginType.value = type;
+    
+    // Update form based on type
+    if (type === 'admin') {
+        formIcon.textContent = '👨‍💼';
+        formIcon.className = 'form-icon admin';
+        formTitle.textContent = 'Admin Login';
+        formSubtitle.textContent = 'Manage all records';
+        regField.style.display = 'none';
+        submitBtn.className = 'btn-submit admin';
+        demoText.textContent = 'username: admin | password: admin123';
+        document.getElementById('forgotLink').style.display = 'block';
+    } else if (type === 'student') {
+        formIcon.textContent = '👨‍🎓';
+        formIcon.className = 'form-icon student';
+        formTitle.textContent = 'Student Login';
+        formSubtitle.textContent = 'View your results';
+        regField.style.display = 'block';
+        submitBtn.className = 'btn-submit student';
+        demoText.textContent = 'Reg: 2401001 | Password: student123';
+        document.getElementById('forgotLink').style.display = 'block';
+    } else if (type === 'parent') {
+        formIcon.textContent = '👨‍👩‍👦';
+        formIcon.className = 'form-icon parent';
+        formTitle.textContent = 'Parent Login';
+        formSubtitle.textContent = 'View student results and attendance';
+        regField.style.display = 'none';
+        submitBtn.className = 'btn-submit parent';
+        demoText.textContent = 'username: parent | password: parent123';
+        document.getElementById('forgotLink').style.display = 'block';
+    }
+}
+
+function backToSelector() {
+    const selectorMode = document.getElementById('selectorMode');
+    const formMode = document.getElementById('formMode');
+    
+    formMode.classList.remove('active');
+    setTimeout(() => {
+        selectorMode.style.display = 'flex';
+    }, 300);
+    
+    // Clear form
+    document.getElementById('loginForm').reset();
+}
+
+// Add keyboard support
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        if (document.getElementById('formMode').classList.contains('active')) {
+            backToSelector();
+        }
+    }
+});
+
+</script>
+</script>
+
+<script>
+// Theme picker logic
+(() => {
+    const presets = {
+        default: {
+            '--accent1':'#ff6b00','--accent2':'#ffeb3b','--bg1':'#aaabae','--bg2':'#9b9be2','--bg3':'#435484','--card-border':'rgba(255,235,59,0.3)','--text-accent':'#ffeb3b'
+        },
+        ocean: {
+            '--accent1':'#0ea5e9','--accent2':'#0369a1','--bg1':'#e6f6ff','--bg2':'#bfe9ff','--bg3':'#7fd1ff','--card-border':'rgba(14,165,233,0.18)','--text-accent':'#0369a1'
+        },
+        forest: {
+            '--accent1':'#10b981','--accent2':'#065f46','--bg1':'#e8f9f0','--bg2':'#c8f1df','--bg3':'#9ee6bf','--card-border':'rgba(16,185,129,0.18)','--text-accent':'#065f46'
+        },
+        midnight: {
+            '--accent1':'#334155','--accent2':'#0f172a','--bg1':'#101827','--bg2':'#1f2a44','--bg3':'#2b3b57','--card-border':'rgba(255,255,255,0.05)','--text-accent':'#cbd5e1'
+        }
+    };
+
+    let selectedPreset = null;
+    const themeButton = document.getElementById('themeButton');
+    const themePanel = document.getElementById('themePanel');
+    const presetEls = document.querySelectorAll('.theme-preset');
+    const primaryColor = document.getElementById('primaryColor');
+    const applyBtn = document.getElementById('applyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function applyVars(vars) {
+        Object.keys(vars).forEach(k => document.documentElement.style.setProperty(k, vars[k]));
+        // update picker button color
+        const accent = vars['--accent1'] || getComputedStyle(document.documentElement).getPropertyValue('--accent1');
+        themeButton.style.background = accent;
+    }
+
+    function lighten(hex, percent){
+        // simple lighten: convert to rgb then mix with white
+        const v = hex.replace('#','');
+        const num = parseInt(v,16);
+        let r = (num >> 16) + Math.round((255 - (num >> 16)) * percent);
+        let g = ((num >> 8) & 0x00FF) + Math.round((255 - ((num >> 8) & 0x00FF)) * percent);
+        let b = (num & 0x0000FF) + Math.round((255 - (num & 0x0000FF)) * percent);
+        r = Math.min(255, r); g = Math.min(255,g); b = Math.min(255,b);
+        return '#' + (r.toString(16).padStart(2,'0')) + (g.toString(16).padStart(2,'0')) + (b.toString(16).padStart(2,'0'));
+    }
+
+    // Toggle panel
+    themeButton.addEventListener('click', () => {
+        themePanel.style.display = themePanel.style.display === 'block' ? 'none' : 'block';
+    });
+
+    presetEls.forEach(el => el.addEventListener('click', (e)=>{
+        selectedPreset = el.dataset.name;
+        const p = presets[selectedPreset];
+        primaryColor.value = p['--accent1'];
+    }));
+
+    applyBtn.addEventListener('click', ()=>{
+        if (selectedPreset && presets[selectedPreset]){
+            applyVars(presets[selectedPreset]);
+            localStorage.setItem('siteTheme', JSON.stringify(presets[selectedPreset]));
+        } else {
+            // only primary color chosen
+            const col = primaryColor.value || getComputedStyle(document.documentElement).getPropertyValue('--accent1').trim();
+            const vars = {
+                '--accent1': col,
+                '--accent2': lighten(col, 0.35)
+            };
+            applyVars(vars);
+            localStorage.setItem('siteTheme', JSON.stringify(vars));
+        }
+        themePanel.style.display = 'none';
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+        localStorage.removeItem('siteTheme');
+        // restore default preset
+        applyVars(presets['default']);
+        selectedPreset = 'default';
+        primaryColor.value = presets['default']['--accent1'];
+    });
+
+    // Load saved theme
+    document.addEventListener('DOMContentLoaded', ()=>{
+        const saved = localStorage.getItem('siteTheme');
+        if (saved){
+            try{
+                const vars = JSON.parse(saved);
+                applyVars(vars);
+                if (vars['--accent1']) primaryColor.value = vars['--accent1'];
+            }catch(e){ console.error(e); }
+        } else {
+            // set input to current accent
+            const cur = getComputedStyle(document.documentElement).getPropertyValue('--accent1').trim() || '#ff6b00';
+            primaryColor.value = cur;
+        }
+    });
+
+})();
+</script>
+
+</body>
+</html>

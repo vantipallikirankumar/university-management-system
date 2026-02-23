@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advanced Attendance Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0a1929 0%, #132f4c 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0f2f1;
+}
+
+.navbar {
+    background: linear-gradient(135deg, #0d47a1 0%, #1a237e 100%) !important;
+    border-bottom: 2px solid #00bcd4;
+    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.2);
+}
+
+.navbar-brand {
+    color: #0ff !important;
+    font-weight: 700;
+    font-size: 1.3rem;
+}
+
+.container-fluid {
+    padding: 20px;
+}
+
+.card {
+    background: linear-gradient(135deg, rgba(13, 71, 161, 0.2), rgba(26, 35, 126, 0.2)) !important;
+    border: 2px solid #00bcd4 !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 188, 212, 0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
+    border: none !important;
+    border-bottom: 2px solid #00bcd4 !important;
+    padding: 1.5rem !important;
+}
+
+.card-header h5 {
+    color: #00bcd4 !important;
+    margin: 0;
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.form-control, .form-select {
+    background-color: rgba(13, 71, 161, 0.1) !important;
+    border: 2px solid #00bcd4 !important;
+    color: #e0f2f1 !important;
+    border-radius: 8px;
+    padding: 12px 15px;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: rgba(13, 71, 161, 0.2) !important;
+    border-color: #4dd0e1 !important;
+    box-shadow: 0 0 0 0.3rem rgba(0, 188, 212, 0.2) !important;
+    color: #e0f2f1 !important;
+}
+
+.form-control::placeholder {
+    color: #80deea !important;
+}
+
+.form-label {
+    color: #00bcd4;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.btn-primary, .btn-success {
+    background: linear-gradient(135deg, #00bcd4, #0d47a1) !important;
+    border: none;
+    padding: 10px 25px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover, .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 188, 212, 0.4);
+    background: linear-gradient(135deg, #4dd0e1, #1565c0) !important;
+}
+
+.btn-info, .btn-warning {
+    background: #00bcd4 !important;
+    border: none;
+    color: #0a1929 !important;
+    padding: 10px 20px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-info:hover, .btn-warning:hover {
+    background: #4dd0e1 !important;
+}
+
+.btn-light {
+    background: rgba(0, 188, 212, 0.2) !important;
+    color: #00bcd4 !important;
+    border: 2px solid #00bcd4 !important;
+}
+
+.btn-light:hover {
+    background: #00bcd4 !important;
+    color: #0a1929 !important;
+}
+
+.badge-present {
+    background: #4caf50 !important;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.badge-absent {
+    background: #f44336 !important;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.badge-leave {
+    background: #ff9800 !important;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.stat-box {
+    background: linear-gradient(135deg, rgba(13, 71, 161, 0.3), rgba(26, 35, 126, 0.3));
+    border: 2px solid #00bcd4;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #00bcd4;
+}
+
+.stat-label {
+    color: #b3e5fc;
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+
+.table {
+    color: #e0f2f1;
+}
+
+.table-primary {
+    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
+}
+
+.table-primary th {
+    color: #00bcd4;
+    font-weight: 600;
+    border: none;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 188, 212, 0.1);
+}
+
+.nav-tabs {
+    border-bottom: 2px solid #00bcd4 !important;
+}
+
+.nav-link {
+    color: #b3e5fc !important;
+    font-weight: 600;
+    position: relative;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: #00bcd4;
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover {
+    color: #00bcd4 !important;
+}
+
+.nav-link.active {
+    background: transparent !important;
+    color: #00bcd4 !important;
+}
+
+.nav-link.active::after {
+    width: 100%;
+}
+
+.section-header {
+    color: #00bcd4;
+    font-weight: 700;
+    margin: 20px 0 15px 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #00bcd4;
+}
+
+.filters-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .filters-container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+<div class="container-fluid">
+<span class="navbar-brand">📋 Advanced Attendance Management</span>
+<div>
+<a href="/attendance_stats" class="btn btn-info btn-sm me-2">📊 Analytics</a>
+<a href="/admin" class="btn btn-light btn-sm me-2">📊 Admin</a>
+<a href="/" class="btn btn-light btn-sm">🚪 Logout</a>
+</div>
+</div>
+</nav>
+
+<div class="container-fluid mt-4 mb-5">
+
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs mb-4" role="tablist">
+<li class="nav-item">
+<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#daily-marking" type="button">📅 Daily Marking</button>
+</li>
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#bulk-marking" type="button">⚡ Bulk Marking</button>
+</li>
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#report" type="button">📈 Report</button>
+</li>
+</ul>
+
+<div class="tab-content">
+
+<!-- TAB 1: DAILY MARKING -->
+<div class="tab-pane fade show active" id="daily-marking" role="tabpanel">
+
+<div class="card">
+<div class="card-header">
+<h5>📅 Mark Student Attendance</h5>
+</div>
+<div class="card-body">
+
+<div class="row mb-4">
+<div class="col-md-4">
+<label class="form-label">Select Date</label>
+<input type="date" id="attendanceDate" class="form-control" value="{{ request.args.get('date', '') or today }}">
+</div>
+<div class="col-md-8">
+<label class="form-label">&nbsp;</label>
+<button class="btn btn-info form-control" onclick="loadAttendanceByDate()">Load Attendance</button>
+</div>
+</div>
+
+<div id="daily-students"></div>
+
+</div>
+</div>
+
+</div>
+
+<!-- TAB 2: BULK MARKING -->
+<div class="tab-pane fade" id="bulk-marking" role="tabpanel">
+
+<div class="card">
+<div class="card-header">
+<h5>⚡ Bulk Mark Attendance</h5>
+</div>
+<div class="card-body">
+
+<form method="post" action="/bulk_attendance">
+
+<div class="section-header">Select Parameters</div>
+
+<div class="filters-container">
+<div>
+<label class="form-label">Date</label>
+<input type="date" name="date" class="form-control" value="{{ (request.args.get('date', '') or today) }}" required>
+</div>
+
+<div>
+<label class="form-label">Branch (Optional)</label>
+<select name="branch" class="form-select">
+<option value="">All Branches</option>
+{% for code, name in branches.items() %}
+<option value="{{ code }}">{{ code }} - {{ name }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label class="form-label">Semester (Optional)</label>
+<select name="semester" class="form-select">
+<option value="">All Semesters</option>
+<option value="1">Semester 1</option>
+<option value="2">Semester 2</option>
+<option value="3">Semester 3</option>
+<option value="4">Semester 4</option>
+<option value="5">Semester 5</option>
+<option value="6">Semester 6</option>
+<option value="7">Semester 7</option>
+<option value="8">Semester 8</option>
+</select>
+</div>
+
+<div>
+<label class="form-label">Mark As</label>
+<select name="status" class="form-select" required>
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+<option value="Leave">Leave</option>
+</select>
+</div>
+</div>
+
+<div style="margin-top: 20px;">
+<button type="submit" class="btn btn-success btn-lg">
+<i class="fas fa-check-circle"></i> Apply Bulk Attendance
+</button>
+</div>
+
+</form>
+
+</div>
+</div>
+
+</div>
+
+<!-- TAB 3: REPORT BY DATE -->
+<div class="tab-pane fade" id="report" role="tabpanel">
+
+<div class="card">
+<div class="card-header">
+<h5>📈 Attendance Report by Date</h5>
+</div>
+<div class="card-body">
+
+<div class="filters-container">
+<div>
+<label class="form-label">Select Date</label>
+<input type="date" id="reportDate" class="form-control" value="{{ (request.args.get('date', '') or today) }}">
+</div>
+
+<div>
+<label class="form-label">Filter by Branch</label>
+<select id="reportBranch" class="form-select">
+<option value="">All Branches</option>
+{% for code, name in branches.items() %}
+<option value="{{ code }}">{{ code }} - {{ name }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label class="form-label">Filter by Semester</label>
+<select id="reportSemester" class="form-select">
+<option value="">All Semesters</option>
+<option value="1">Semester 1</option>
+<option value="2">Semester 2</option>
+<option value="3">Semester 3</option>
+<option value="4">Semester 4</option>
+<option value="5">Semester 5</option>
+<option value="6">Semester 6</option>
+<option value="7">Semester 7</option>
+<option value="8">Semester 8</option>
+</select>
+</div>
+
+<div style="align-self: flex-end;">
+<button class="btn btn-info form-control" onclick="loadReport()">📊 Generate Report</button>
+</div>
+</div>
+
+<div id="report-content" style="margin-top: 20px;"></div>
+
+</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const today = new Date().toISOString().split('T')[0];
+
+function loadAttendanceByDate() {
+    const date = document.getElementById('attendanceDate').value;
+    const branch = document.querySelector('select[name="branch"]') ? document.querySelector('select[name="branch"]').value : '';
+    const semester = document.querySelector('select[name="semester"]') ? document.querySelector('select[name="semester"]').value : '';
+    if (!date) { alert('Please select a date'); return; }
+    const url = `/attendance_by_date?date=${date}${branch?`&branch=${branch}`:''}${semester?`&semester=${semester}`:''}`;
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.text())
+        .then(html => { document.getElementById('daily-students').innerHTML = html; })
+        .catch(e => { alert('Error loading attendance: ' + e); });
+}
+
+function loadReport() {
+    const date = document.getElementById('reportDate').value;
+    const branch = document.getElementById('reportBranch').value;
+    const semester = document.getElementById('reportSemester').value;
+    
+    let url = `/attendance_report?date=${date}`;
+    if (branch) url += `&branch=${branch}`;
+    if (semester) url += `&semester=${semester}`;
+    
+    window.location.href = url;
+}
+
+// Init date inputs with today's date
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('attendanceDate').value = today;
+    document.getElementById('reportDate').value = today;
+});
+
+// Set attendance for a single student (called from daily fragment)
+function setStatus(reg, date, status) {
+    const form = new FormData();
+    form.append('reg', reg);
+    form.append('date', date);
+    form.append('status', status);
+    fetch('/edit_attendance', { method: 'POST', body: form })
+        .then(r => { if (!r.ok) throw new Error('Failed to set status'); return r.text(); })
+        .then(() => loadAttendanceByDate())
+        .catch(e => alert('Error: ' + e));
+}
+
+// Delete attendance record for a student on a date
+function deleteRecord(reg, date) {
+    if (!confirm('Delete attendance record for ' + reg + ' on ' + date + '?')) return;
+    const form = new FormData();
+    form.append('reg', reg);
+    form.append('date', date);
+    fetch('/delete_attendance', { method: 'POST', body: form })
+        .then(r => { if (!r.ok) throw new Error('Failed to delete'); return r.text(); })
+        .then(() => loadAttendanceByDate())
+        .catch(e => alert('Error: ' + e));
+}
+
+// Quick mark functions (if on report page)
+function quickMark(reg, status) {
+    const date = document.getElementById('reportDate')?.value || today;
+    fetch('/add_attendance', {
+        method: 'POST',
+        body: new FormData(Object.assign(document.createElement('form'), {
+            innerHTML: `
+                <input name="reg" value="${reg}">
+                <input name="date" value="${date}">
+                <input name="status" value="${status}">
+            `
+        }))
+    }).then(() => window.location.reload()).catch(e => alert('Error: ' + e));
+}
+
+function exportCSV() {
+    const date = document.getElementById('reportDate')?.value;
+    const branch = document.getElementById('reportBranch')?.value;
+    let url = '/export_attendance';
+    if (date) url += `?date=${date}`;
+    if (branch) url += (date ? '&' : '?') + `branch=${branch}`;
+    window.location.href = url;
+}
+</script>
+
+</body>
+</html>

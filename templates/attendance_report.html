@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Attendance Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0a1929 0%, #132f4c 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0f2f1;
+}
+
+.navbar {
+    background: linear-gradient(135deg, #0d47a1 0%, #1a237e 100%) !important;
+    border-bottom: 2px solid #00bcd4;
+    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.2);
+}
+
+.navbar-brand {
+    color: #0ff !important;
+    font-weight: 700;
+}
+
+.container-fluid {
+    padding: 20px;
+}
+
+.card {
+    background: linear-gradient(135deg, rgba(13, 71, 161, 0.2), rgba(26, 35, 126, 0.2)) !important;
+    border: 2px solid #00bcd4 !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 188, 212, 0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
+    border: none !important;
+    border-bottom: 2px solid #00bcd4 !important;
+    padding: 1.5rem !important;
+}
+
+.card-header h5 {
+    color: #00bcd4 !important;
+    margin: 0;
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.stat-box {
+    background: linear-gradient(135deg, rgba(13, 71, 161, 0.3), rgba(26, 35, 126, 0.3));
+    border: 2px solid #00bcd4;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #00bcd4;
+}
+
+.stat-label {
+    color: #b3e5fc;
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+
+.table {
+    color: #e0f2f1;
+}
+
+.table-primary {
+    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
+}
+
+.table-primary th {
+    color: #00bcd4;
+    font-weight: 600;
+    border: none;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 188, 212, 0.1);
+}
+
+.badge-present {
+    background: #4caf50 !important;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.badge-absent {
+    background: #f44336 !important;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.badge-leave {
+    background: #ff9800 !important;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.btn-light {
+    background: rgba(0, 188, 212, 0.2) !important;
+    color: #00bcd4 !important;
+    border: 2px solid #00bcd4 !important;
+}
+
+.btn-light:hover {
+    background: #00bcd4 !important;
+    color: #0a1929 !important;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00bcd4, #0d47a1) !important;
+    border: none;
+    color: white !important;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #4dd0e1, #1565c0) !important;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+<div class="container-fluid">
+<span class="navbar-brand">📋 Attendance Report - {{ date }}</span>
+<div>
+<a href="/attendance" class="btn btn-light btn-sm me-2">📋 Back</a>
+<a href="/" class="btn btn-light btn-sm">🚪 Logout</a>
+</div>
+</div>
+</nav>
+
+<div class="container-fluid mt-4 mb-5">
+
+<!-- Summary Statistics -->
+<div class="stats-grid">
+<div class="stat-box">
+<div class="stat-number">{{ total_count }}</div>
+<div class="stat-label">Total Students</div>
+</div>
+<div class="stat-box">
+<div class="stat-number" style="color: #4caf50;">{{ present_count }}</div>
+<div class="stat-label">Present</div>
+</div>
+<div class="stat-box">
+<div class="stat-number" style="color: #f44336;">{{ absent_count }}</div>
+<div class="stat-label">Absent</div>
+</div>
+<div class="stat-box">
+<div class="stat-number" style="color: #00bcd4;">{{ "%.1f"|format((present_count / total_count * 100) if total_count > 0 else 0) }}%</div>
+<div class="stat-label">Attendance %</div>
+</div>
+</div>
+
+<!-- Attendance Details -->
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center">
+<h5>📊 Student Attendance Details</h5>
+<a href="/export_attendance?date={{ date }}" class="btn btn-success btn-sm">
+<i class="fas fa-download"></i> Export CSV
+</a>
+</div>
+<div class="card-body">
+
+<div class="table-responsive">
+<table class="table table-hover">
+<thead class="table-primary">
+<tr>
+<th>Reg No</th>
+<th>Name</th>
+<th>Branch</th>
+<th>Semester</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+{% for record in data %}
+<tr>
+<td><strong>{{ record[0] }}</strong></td>
+<td>{{ record[1] }}</td>
+<td><span style="color: #4dd0e1;">{{ record[2] }}</span></td>
+<td>{{ record[3] }}</td>
+<td>
+{% if record[4] == 'Present' %}
+<span class="badge badge-present">✓ Present</span>
+{% elif record[4] == 'Absent' %}
+<span class="badge badge-absent">✗ Absent</span>
+{% else %}
+<span class="badge badge-leave">📝 Leave</span>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

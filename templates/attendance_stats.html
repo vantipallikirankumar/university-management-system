@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Attendance Analytics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0a1929 0%, #132f4c 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0f2f1;
+}
+
+.navbar {
+    background: linear-gradient(135deg, #0d47a1 0%, #1a237e 100%) !important;
+    border-bottom: 2px solid #00bcd4;
+    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.2);
+}
+
+.navbar-brand {
+    color: #0ff !important;
+    font-weight: 700;
+}
+
+.container-fluid {
+    padding: 20px;
+}
+
+.card {
+    background: linear-gradient(135deg, rgba(13, 71, 161, 0.2), rgba(26, 35, 126, 0.2)) !important;
+    border: 2px solid #00bcd4 !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 188, 212, 0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
+    border: none !important;
+    border-bottom: 2px solid #00bcd4 !important;
+    padding: 1.5rem !important;
+}
+
+.card-header h5 {
+    color: #00bcd4 !important;
+    margin: 0;
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, rgba(13, 71, 161, 0.3), rgba(26, 35, 126, 0.3));
+    border: 2px solid #00bcd4;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 188, 212, 0.3);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #00bcd4;
+    margin-bottom: 10px;
+}
+
+.stat-label {
+    color: #b3e5fc;
+    font-size: 0.95rem;
+}
+
+.progress-bar-custom {
+    background: linear-gradient(90deg, #00bcd4, #4dd0e1) !important;
+}
+
+.table {
+    color: #e0f2f1;
+}
+
+.table-primary {
+    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
+}
+
+.table-primary th {
+    color: #00bcd4;
+    font-weight: 600;
+    border: none;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 188, 212, 0.1);
+}
+
+.btn-light {
+    background: rgba(0, 188, 212, 0.2) !important;
+    color: #00bcd4 !important;
+    border: 2px solid #00bcd4 !important;
+}
+
+.btn-light:hover {
+    background: #00bcd4 !important;
+    color: #0a1929 !important;
+}
+
+.badge-high { background: #4caf50 !important; }
+.badge-medium { background: #ff9800 !important; }
+.badge-low { background: #f44336 !important; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+<div class="container-fluid">
+<span class="navbar-brand">📊 Attendance Analytics</span>
+<div>
+<a href="/attendance" class="btn btn-light btn-sm me-2">📋 Marking</a>
+<a href="/admin" class="btn btn-light btn-sm me-2">📊 Admin</a>
+<a href="/" class="btn btn-light btn-sm">🚪 Logout</a>
+</div>
+</div>
+</nav>
+
+<div class="container-fluid mt-4 mb-5">
+
+<!-- Student Statistics -->
+<div class="card">
+<div class="card-header">
+<h5>👥 Student Attendance Percentage</h5>
+</div>
+<div class="card-body">
+
+<div class="table-responsive">
+<table class="table table-hover">
+<thead class="table-primary">
+<tr>
+<th>Registration</th>
+<th>Student Name</th>
+<th>Branch</th>
+<th>Present Days</th>
+<th>Total Days</th>
+<th>Attendance %</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+{% for stat in student_stats %}
+<tr>
+<td><strong>{{ stat[0] }}</strong></td>
+<td>{{ stat[1] }}</td>
+<td><span style="color: #4dd0e1;">{{ stat[2] }}</span></td>
+<td><span class="badge bg-success">{{ stat[3]|int }}</span></td>
+<td><span class="badge bg-info">{{ stat[4]|int }}</span></td>
+<td>
+<div class="progress" style="height: 25px;">
+<div class="progress-bar progress-bar-custom" role="progressbar" 
+     style="width: {{ stat[5] if stat[5] else 0 }}%; font-weight: 600;" 
+     aria-valuenow="{{ stat[5]|int }}" aria-valuemin="0" aria-valuemax="100">
+{{ "%.1f"|format(stat[5]) if stat[5] else 'N/A' }}%
+</div>
+</div>
+</td>
+<td>
+{% if stat[5] and stat[5] >= 75 %}
+<span class="badge badge-high">Excellent</span>
+{% elif stat[5] and stat[5] >= 60 %}
+<span class="badge badge-medium">Good</span>
+{% else %}
+<span class="badge badge-low">Poor</span>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<!-- Date-wise Statistics -->
+<div class="card">
+<div class="card-header">
+<h5>📅 Attendance by Date</h5>
+</div>
+<div class="card-body">
+
+<div class="table-responsive">
+<table class="table table-sm table-hover">
+<thead class="table-primary">
+<tr>
+<th>Date</th>
+<th>Status</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+{% for stat in stats %}
+<tr>
+<td><strong>{{ stat[0] }}</strong></td>
+<td>
+{% if stat[1] == 'Present' %}
+<span class="badge bg-success">{{ stat[1] }}</span>
+{% elif stat[1] == 'Absent' %}
+<span class="badge bg-danger">{{ stat[1] }}</span>
+{% else %}
+<span class="badge bg-warning">{{ stat[1] }}</span>
+{% endif %}
+</td>
+<td><span class="badge bg-info">{{ stat[2] }}</span></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

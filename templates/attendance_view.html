@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Attendance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    padding: 1rem 2rem !important;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.container {
+    animation: slideDown 0.8s ease-out;
+    max-width: 900px;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Student Info Card */
+.info-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 30px;
+    margin-bottom: 30px;
+    animation: cardSlideIn 0.6s ease-out 0.2s both;
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.info-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 25px;
+    margin-bottom: 20px;
+}
+
+.info-item {
+    animation: infoFadeIn 0.6s ease-out forwards;
+}
+
+.info-item:nth-child(1) { animation-delay: 0.3s; }
+.info-item:nth-child(2) { animation-delay: 0.4s; }
+.info-item:nth-child(3) { animation-delay: 0.5s; }
+
+@keyframes infoFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.info-label {
+    color: #6b7280;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #1f2937;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.attendance-badge {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    animation: badgePulse 0.6s ease-out;
+}
+
+@keyframes badgePulse {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.attendance-excellent {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.attendance-good {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+}
+
+.attendance-average {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+
+.attendance-poor {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #e5e7eb;
+    animation: statsSlideIn 0.8s ease-out forwards;
+}
+
+@keyframes statsSlideIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.stat-box {
+    text-align: center;
+    padding: 15px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-radius: 8px;
+    animation: statBoxPop 0.5s ease-out forwards;
+}
+
+.stat-box:nth-child(1) { animation-delay: 0.6s; }
+.stat-box:nth-child(2) { animation-delay: 0.65s; }
+.stat-box:nth-child(3) { animation-delay: 0.7s; }
+.stat-box:nth-child(4) { animation-delay: 0.75s; }
+
+@keyframes statBoxPop {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.stat-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #667eea;
+}
+
+.stat-label {
+    color: #6b7280;
+    font-size: 0.75rem;
+    margin-top: 5px;
+    font-weight: 600;
+}
+
+/* Records Card */
+.records-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    animation: recordsSlideIn 0.8s ease-out 0.3s both;
+}
+
+@keyframes recordsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.records-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+}
+
+.records-header h4 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.records-body {
+    padding: 2rem;
+}
+
+/* Table */
+.table {
+    margin-bottom: 0;
+    animation: tableSlideIn 0.8s ease-out 0.2s both;
+}
+
+@keyframes tableSlideIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.table thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.table thead th {
+    color: white;
+    font-weight: 600;
+    border: none;
+    padding: 15px;
+    text-align: center;
+}
+
+.table tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.table tbody tr:hover {
+    background-color: #f9fafb;
+    transform: scale(1.01);
+}
+
+.table-date {
+    font-weight: 600;
+    color: #1f2937;
+    text-align: center;
+}
+
+.badge {
+    padding: 8px 15px;
+    font-weight: 600;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    animation: badgeSlide 0.4s ease-out forwards;
+}
+
+.badge-present {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.badge-absent {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+.badge-leave {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+
+@keyframes badgeSlide {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Buttons */
+.btn-light {
+    background: white !important;
+    color: #667eea !important;
+    border: 2px solid #667eea !important;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-light:hover {
+    background: #667eea !important;
+    color: white !important;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #9ca3af;
+    animation: emptyStateSlide 0.8s ease-out;
+}
+
+@keyframes emptyStateSlide {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+/* Back Button */
+.nav-buttons {
+    animation: buttonsSlideIn 0.6s ease-out 0.8s both;
+}
+
+@keyframes buttonsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Alert */
+.alert {
+    border: none;
+    border-left: 5px solid #10b981;
+    border-radius: 8px;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.alert-warning {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+@media (max-width: 768px) {
+    .info-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark px-4">
+<span class="navbar-brand">📋 Student Attendance</span>
+<div>
+<a href="/attendance" class="btn btn-light btn-sm me-2">⬅️ Back</a>
+<a href="/" class="btn btn-light btn-sm">🚪 Logout</a>
+</div>
+</nav>
+
+<div class="container mt-5 mb-5">
+
+{% if student %}
+
+<!-- Student Information Card -->
+<div class="info-card">
+<div class="info-row">
+<div class="info-item">
+<div class="info-label">👤 Student Name</div>
+<div class="info-value">{{ student[1] }}</div>
+</div>
+
+<div class="info-item">
+<div class="info-label">🎓 Registration Number</div>
+<div class="info-value">{{ student[2] }}</div>
+</div>
+
+<div class="info-item">
+<div class="info-label">📘 Semester</div>
+<div class="info-value">{{ student[3] }}</div>
+</div>
+
+<div class="info-item">
+<div class="info-label">📊 Attendance</div>
+<div class="attendance-badge {% if percentage >= 80 %}attendance-excellent{% elif percentage >= 70 %}attendance-good{% elif percentage >= 60 %}attendance-average{% else %}attendance-poor{% endif %}">
+{{ "%.1f"|format(percentage) }}%
+</div>
+</div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+<div class="stat-box">
+<div class="stat-number">{{ attendance|selectattr('3', 'equalto', 'Present')|list|length }}</div>
+<div class="stat-label">Present</div>
+</div>
+
+<div class="stat-box">
+<div class="stat-number">{{ attendance|selectattr('3', 'equalto', 'Absent')|list|length }}</div>
+<div class="stat-label">Absent</div>
+</div>
+
+<div class="stat-box">
+<div class="stat-number">{{ attendance|selectattr('3', 'equalto', 'Leave')|list|length }}</div>
+<div class="stat-label">Leave</div>
+</div>
+
+<div class="stat-box">
+<div class="stat-number">{{ attendance|length }}</div>
+<div class="stat-label">Total Days</div>
+</div>
+</div>
+
+</div>
+
+<!-- Attendance Records -->
+<div class="records-card">
+<div class="records-header">
+<h4>📅 Attendance History</h4>
+</div>
+<div class="records-body">
+
+{% if attendance %}
+<div class="table-responsive">
+<table class="table table-hover">
+<thead>
+<tr>
+<th class="text-center" style="width: 40%;">📆 Date</th>
+<th class="text-center" style="width: 60%;">Status</th>
+</tr>
+</thead>
+<tbody>
+{% for att in attendance %}
+<tr>
+<td class="table-date">{{ att[2] }}</td>
+<td class="text-center">
+{% if att[3] == "Present" %}
+<span class="badge badge-present">✓ Present</span>
+{% elif att[3] == "Absent" %}
+<span class="badge badge-absent">✗ Absent</span>
+{% else %}
+<span class="badge badge-leave">📋 Leave</span>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+<div class="empty-state-icon">📋</div>
+<p>No attendance records found for this student.</p>
+</div>
+{% endif %}
+
+</div>
+</div>
+
+{% else %}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+⚠️ <strong>Not Found!</strong> Student record could not be found.
+<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<div class="nav-buttons text-center mt-4">
+<a href="/attendance" class="btn btn-light btn-lg">⬅️ Back to Attendance</a>
+</div>
+{% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Animate table rows on load
+document.querySelectorAll('tbody tr').forEach((row, index) => {
+    row.style.animation = `rowFade 0.5s ease-out ${0.4 + (index * 0.05)}s both`;
+});
+
+// Add row animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes rowFade {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+`;
+document.head.appendChild(style);
+
+// Animate badges on hover
+document.querySelectorAll('.badge').forEach(badge => {
+    badge.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.1)';
+    });
+    
+    badge.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+    });
+});
+</script>
+
+</body>
+</html>

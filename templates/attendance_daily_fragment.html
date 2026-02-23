@@ -1,0 +1,23 @@
+<div class="list-group">
+  {% for row in rows %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+      <div><strong>{{ row[0] }}</strong> — {{ row[1] }}</div>
+      <div class="text-muted small">Branch: {{ row[2] }} | Sem: {{ row[3] }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      {% if row[4] == 'Present' %}
+        <button class="btn btn-sm btn-success" onclick="setStatus('{{ row[0] }}','{{ date }}','Present')">Present</button>
+        <button class="btn btn-sm btn-light" onclick="setStatus('{{ row[0] }}','{{ date }}','Absent')">Absent</button>
+      {% elif row[4] == 'Absent' %}
+        <button class="btn btn-sm btn-light" onclick="setStatus('{{ row[0] }}','{{ date }}','Present')">Present</button>
+        <button class="btn btn-sm btn-danger" onclick="setStatus('{{ row[0] }}','{{ date }}','Absent')">Absent</button>
+      {% else %}
+        <button class="btn btn-sm btn-info" onclick="setStatus('{{ row[0] }}','{{ date }}','Leave')">Leave</button>
+        <button class="btn btn-sm btn-light" onclick="setStatus('{{ row[0] }}','{{ date }}','Present')">Present</button>
+      {% endif %}
+      <button class="btn btn-sm btn-outline-secondary" onclick="deleteRecord('{{ row[0] }}','{{ date }}')">Delete</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
