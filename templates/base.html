@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <script>
+        // Immediately apply theme before rendering to prevent style flashes
+        (function() {
+            const toggleEnabled = "{{ settings.theme_toggle_enabled }}";
+            let theme = 'light';
+            if (toggleEnabled === 'true') {
+                const savedTheme = localStorage.getItem('theme');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            }
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ website_name }}{% endblock %}</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Toast Container for Custom dynamic toasts -->
+    <div class="toast-container-custom" id="toastContainer"></div>
+
+    <!-- Sidebar Overlay for Mobile Viewports -->
+    <div id="sidebarOverlay" class="position-fixed top-0 start-0 w-100 h-100 bg-dark opacity-50 d-none" style="z-index: 1030;"></div>
+
+    <div class="wrapper d-flex">
+        <!-- Floating Retractable Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>
+                    <i class="fas fa-university me-2 text-primary text-gradient"></i> 
+                    <span>{{ website_name }}</span>
+                </h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="px-4 py-2 text-uppercase text-muted fw-bold" style="font-size: 0.7rem; letter-spacing: 0.8px;">Navigation</li>
+                
+                {% if session.get('role') == 'admin' %}
+                    <li><a href="{{ url_for('dashboard.admin') }}"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('dashboard.manage_users') }}"><i class="fas fa-users-cog"></i> User Manager</a></li>
+                    <li><a href="{{ url_for('dashboard.settings') }}"><i class="fas fa-sliders"></i> System Settings</a></li>
+                {% elif session.get('role') == 'teacher' %}
+                    <li><a href="{{ url_for('dashboard.teacher') }}"><i class="fas fa-chalkboard-user"></i> Teacher Console</a></li>
+                {% elif session.get('role') == 'student' %}
+                    <li><a href="{{ url_for('dashboard.student', reg=session.get('user_id')) }}"><i class="fas fa-chart-pie"></i> Student Dashboard</a></li>
+                    <li><a href="{{ url_for('dashboard.profile') }}"><i class="fas fa-circle-user"></i> My Profile</a></li>
+                {% elif session.get('role') == 'parent' %}
+                    <li><a href="{{ url_for('dashboard.parent') }}"><i class="fas fa-chart-pie"></i> Parent Dashboard</a></li>
+                {% endif %}
+                
+                <li><a href="{{ url_for('ai_assistant.ai_advisor_page') }}"><i class="fas fa-brain text-gradient"></i> AI Academic Advisor</a></li>
+                
+                {% if session.get('role') in ['admin', 'teacher'] %}
+                    <li><a href="{{ url_for('attendance.attendance_page') }}"><i class="fas fa-user-check"></i> Manage Attendance</a></li>
+                {% elif session.get('role') == 'student' %}
+                    <li><a href="{{ url_for('attendance.view_attendance') }}"><i class="fas fa-calendar-check"></i> View Attendance</a></li>
+                    <li><a href="{{ url_for('attendance.scan_attendance_page') }}"><i class="fas fa-key"></i> Scan QR / Enter Token</a></li>
+                {% endif %}
+                
+                {% if session.get('role') != 'parent' %}
+                <li><a href="{{ url_for('dashboard.timetable') }}"><i class="fas fa-calendar-days"></i> Timetable</a></li>
+                
+                <li class="px-4 py-2 text-uppercase text-muted fw-bold mt-3" style="font-size: 0.7rem; letter-spacing: 0.8px;">Academics</li>
+                <li><a href="{{ url_for('online_classes.online_classes_page') }}"><i class="fas fa-video"></i> Online Classes</a></li>
+                <li><a href="{{ url_for('online_tests.list_tests') }}"><i class="fas fa-laptop-file"></i> Online Tests</a></li>
+                <li><a href="{{ url_for('assignments.materials') }}"><i class="fas fa-book-open"></i> Courses & Notes</a></li>
+                <li><a href="{{ url_for('assignments.assignments_page') }}"><i class="fas fa-list-check"></i> Assignments</a></li>
+                <li><a href="{{ url_for('exam.examination', tab='schedules') }}"><i class="fas fa-calendar-day"></i> Exam Schedules</a></li>
+                <li><a href="{{ url_for('exam.examination', tab='results') }}"><i class="fas fa-award"></i> Results & Grades</a></li>
+                
+                <li class="px-4 py-2 text-uppercase text-muted fw-bold mt-3" style="font-size: 0.7rem; letter-spacing: 0.8px;">Campus Services</li>
+                <li><a href="{{ url_for('fees.fees') }}"><i class="fas fa-wallet"></i> Fee Payments</a></li>
+                <li><a href="{{ url_for('complaints.complaints') }}"><i class="fas fa-circle-question"></i> Help Desk</a></li>
+                <li><a href="{{ url_for('placements.placements') }}"><i class="fas fa-briefcase"></i> Placements</a></li>
+                <li><a href="{{ url_for('messages.messages') }}"><i class="fas fa-paper-plane"></i> Messages</a></li>
+                <li><a href="{{ url_for('leave.leave_page') }}"><i class="fas fa-calendar-minus"></i> Leave System</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Main Shell Container -->
+        <div id="content">
+            <!-- Glass Topbar Nav -->
+            <div class="topbar">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-light toggle-btn me-3 d-lg-none" id="sidebarToggle" aria-label="Toggle Sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h5 class="mb-0 fw-bold d-none d-md-block text-gradient">{{ website_name }}</h5>
+                </div>
+                
+                <div class="d-flex align-items-center topbar-icons">
+                    <!-- Light/Dark Toggle -->
+                    {% if settings.theme_toggle_enabled == 'true' %}
+                    <button class="icon-btn border-0 shadow-sm" id="themeToggleBtn" type="button" title="Toggle Theme" aria-label="Toggle Theme">
+                        <i id="themeToggleIcon" class="fas fa-moon"></i>
+                    </button>
+                    {% endif %}
+                    
+                    <!-- Messages Gateway -->
+                    <a href="{{ url_for('messages.messages') }}" class="icon-btn shadow-sm" title="Messages" aria-label="Messages">
+                        <i class="fas fa-envelope"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger badge-custom">2</span>
+                    </a>
+                    
+                    <!-- Notifications Trigger -->
+                    <button class="icon-btn shadow-sm border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#notificationPanel" title="Notifications" aria-label="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark badge-custom">1</span>
+                    </button>
+
+                    <!-- User Account Dropdown -->
+                    <div class="dropdown profile-dropdown ms-2">
+                        <div class="d-flex align-items-center" data-bs-toggle="dropdown" style="cursor: pointer;">
+                            <div class="text-end me-2 d-none d-md-block">
+                                <div class="fw-bold text-dark" style="font-size: 0.85rem;" id="navUserName">
+                                    {{ session.get('name') if session.get('name') else session.get('role', 'Guest') | title }}
+                                </div>
+                                <div class="text-muted" style="font-size: 0.72rem;">ID: {{ session.get('user_id', '') }}</div>
+                            </div>
+                            <img src="{% if session.get('profile_photo') %}{{ url_for('static', filename=session.get('profile_photo')) }}{% else %}https://ui-avatars.com/api/?name={{ session.get('role', 'U') }}&background=3b82f6&color=fff&bold=true{% endif %}" 
+                                 class="rounded-circle border border-primary" style="width: 38px; height: 38px; object-fit: cover;" alt="Avatar">
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2" style="border-radius: 12px;">
+                            <li>
+                                <a class="dropdown-item py-2 rounded-2" href="{{ url_for('dashboard.profile') }}">
+                                    <i class="fas fa-user-circle me-2 text-muted"></i> My Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2 rounded-2" href="#" data-bs-toggle="modal" data-bs-target="#changePhotoModal">
+                                    <i class="fas fa-camera me-2 text-muted"></i> Update Photo
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item py-2 rounded-2 text-danger" href="{{ url_for('auth.logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content Block -->
+            <div class="container-fluid px-2">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Photo Modal -->
+    <div class="modal fade" id="changePhotoModal" tabindex="-1" aria-labelledby="photoModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title fw-bold" id="photoModalTitle">Update Profile Picture</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ url_for('auth.update_profile_photo') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="modal-body p-4 text-center">
+                        <div class="mb-4">
+                            <img src="{% if session.get('profile_photo') %}{{ url_for('static', filename=session.get('profile_photo')) }}{% else %}https://ui-avatars.com/api/?name={{ session.get('role', 'U') }}&background=3b82f6&color=fff&bold=true{% endif %}" 
+                                 class="rounded-circle shadow border border-4 border-white" style="width: 110px; height: 110px; object-fit: cover;" alt="Current Photo">
+                        </div>
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold text-muted">Upload Photo (JPG/PNG)</label>
+                            <input type="file" name="photo" class="form-control" accept="image/*" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4 pt-0">
+                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Sidebar Panel -->
+    <div id="notificationPanel" class="offcanvas offcanvas-end border-0 shadow-lg" tabindex="-1" style="width: 360px; background: var(--bg-surface-solid);">
+        <div class="offcanvas-header border-bottom py-4 px-4">
+            <h5 class="offcanvas-title fw-bold text-dark"><i class="fas fa-bell me-2 text-warning"></i>Notifications</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div class="list-group list-group-flush">
+                <div class="list-group-item p-4 border-bottom bg-transparent">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3"><i class="fas fa-circle-info"></i></div>
+                        <h6 class="mb-0 fw-bold">Welcome to UMS 2.0</h6>
+                    </div>
+                    <p class="small text-muted mb-1">Your academic intelligence portal is now active. Explore your new analytics dashboard!</p>
+                    <small class="text-secondary" style="font-size: 0.72rem;">Just now</small>
+                </div>
+                <div class="list-group-item p-4 border-bottom bg-transparent">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-2 me-3"><i class="fas fa-triangle-exclamation"></i></div>
+                        <h6 class="mb-0 fw-bold">Fee Deadline Reminder</h6>
+                    </div>
+                    <p class="small text-muted mb-1">Semester fees are due soon. Please submit outstanding payments to avoid late charges.</p>
+                    <small class="text-secondary" style="font-size: 0.72rem;">2 hours ago</small>
+                </div>
+            </div>
+            <div class="p-4 text-center">
+                <button class="btn btn-light btn-sm px-4 fw-bold" onclick="this.parentElement.previousElementSibling.innerHTML = '<div class=\'p-4 text-center text-muted small\'>No notifications</div>'">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & Dynamic UI Logic JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Custom dynamic Toast notification display function
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            
+            const toast = document.createElement('div');
+            toast.className = `toast-custom ${type}`;
+            
+            let iconClass = 'fa-info-circle text-info';
+            if (type === 'success') iconClass = 'fa-check-circle text-success';
+            if (type === 'danger' || type === 'error') {
+                iconClass = 'fa-exclamation-circle text-danger';
+                toast.className = `toast-custom danger`; 
+            }
+            if (type === 'warning') iconClass = 'fa-triangle-exclamation text-warning';
+            
+            toast.innerHTML = `
+                <i class="fas ${iconClass} me-3 fs-5"></i>
+                <div class="flex-grow-1 text-dark" style="font-size: 0.88rem; font-weight: 500;">${message}</div>
+                <button type="button" class="btn-close ms-2" style="font-size: 0.7rem;" onclick="this.parentElement.remove()"></button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function initializeEnterpriseTable(tableId, options = {}) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+
+            const defaults = {
+                searchable: true,
+                sortable: true,
+                paginated: true,
+                pageSize: 10,
+                exportable: true
+            };
+            const config = { ...defaults, ...options };
+            
+            let currentPage = 1;
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            let originalRows = Array.from(tbody.querySelectorAll('tr')).filter(tr => !tr.classList.contains('empty-state-row'));
+            let filteredRows = [...originalRows];
+
+            if (config.searchable || config.exportable) {
+                const controls = document.createElement('div');
+                controls.className = 'd-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap';
+                
+                let searchHTML = '';
+                if (config.searchable) {
+                    searchHTML = `
+                        <div class="input-group input-group-sm" style="width: 280px;">
+                            <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0" placeholder="Search data grid..." id="${tableId}_search">
+                        </div>
+                    `;
+                }
+                
+                let exportHTML = '';
+                if (config.exportable) {
+                    exportHTML = `
+                        <button type="button" class="btn btn-sm btn-light border rounded-3 fw-bold shadow-sm" id="${tableId}_export">
+                            <i class="fas fa-file-csv me-1 text-primary"></i> Export CSV
+                        </button>
+                    `;
+                }
+                
+                controls.innerHTML = searchHTML + exportHTML;
+                table.parentNode.insertBefore(controls, table);
+
+                const searchInput = document.getElementById(`${tableId}_search`);
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        const query = e.target.value.toLowerCase();
+                        filteredRows = originalRows.filter(row => {
+                            return row.innerText.toLowerCase().includes(query);
+                        });
+                        currentPage = 1;
+                        render();
+                    });
+                }
+
+                const exportBtn = document.getElementById(`${tableId}_export`);
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', () => {
+                        let csvContent = "";
+                        const headers = Array.from(table.querySelectorAll('thead th')).map(th => {
+                            let text = th.innerText.trim();
+                            // remove FontAwesome icons text
+                            return text.replace(/\s+/g, ' ');
+                        });
+                        csvContent += headers.join(",") + "\n";
+                        
+                        filteredRows.forEach(row => {
+                            const data = Array.from(row.querySelectorAll('td')).map(td => {
+                                let text = td.innerText.trim().replace(/"/g, '""');
+                                return `"${text}"`;
+                            });
+                            csvContent += data.join(",") + "\n";
+                        });
+
+                        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement("a");
+                        link.setAttribute("href", url);
+                        link.setAttribute("download", `${tableId}_export.csv`);
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    });
+                }
+            }
+
+            if (config.sortable) {
+                const headers = table.querySelectorAll('thead th');
+                headers.forEach((th, index) => {
+                    const text = th.innerText.toLowerCase();
+                    if (text.includes('action') || text.includes('file') || text.includes('utility') || text.includes('metrics')) {
+                        return;
+                    }
+                    th.style.cursor = 'pointer';
+                    th.title = 'Click to sort';
+                    th.innerHTML += ' <i class="fas fa-sort text-muted small ms-1" style="font-size:0.65rem;"></i>';
+                    
+                    let asc = true;
+                    th.addEventListener('click', () => {
+                        headers.forEach(h => {
+                            const icon = h.querySelector('.fa-sort, .fa-sort-up, .fa-sort-down');
+                            if (icon) icon.className = 'fas fa-sort text-muted small ms-1';
+                        });
+
+                        filteredRows.sort((a, b) => {
+                            const valA = a.cells[index] ? a.cells[index].innerText.trim() : '';
+                            const valB = b.cells[index] ? b.cells[index].innerText.trim() : '';
+                            
+                            if (valA !== '' && valB !== '' && !isNaN(valA) && !isNaN(valB)) {
+                                return asc ? Number(valA) - Number(valB) : Number(valB) - Number(valA);
+                            }
+                            return asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                        });
+
+                        const icon = th.querySelector('.fa-sort');
+                        if (icon) icon.className = asc ? 'fas fa-sort-up text-primary small ms-1' : 'fas fa-sort-down text-primary small ms-1';
+                        
+                        asc = !asc;
+                        render();
+                    });
+                });
+            }
+
+            let navContainer = null;
+            if (config.paginated) {
+                navContainer = document.createElement('div');
+                navContainer.className = 'd-flex justify-content-between align-items-center mt-3 px-3 py-2 flex-wrap gap-2';
+                table.parentNode.insertBefore(navContainer, table.nextSibling);
+            }
+
+            function render() {
+                tbody.innerHTML = '';
+                
+                if (filteredRows.length === 0) {
+                    const tr = document.createElement('tr');
+                    tr.classList.add('empty-state-row');
+                    const colCount = table.querySelectorAll('thead th').length;
+                    tr.innerHTML = `<td colspan="${colCount}" class="text-center py-5 text-muted bg-transparent"><i class="fas fa-folder-open fa-2x mb-2 opacity-30"></i><p class="mb-0">No matching records found</p></td>`;
+                    tbody.appendChild(tr);
+                    if (navContainer) navContainer.innerHTML = '';
+                    return;
+                }
+
+                let rowsToDisplay = filteredRows;
+                if (config.paginated) {
+                    const start = (currentPage - 1) * config.pageSize;
+                    const end = start + config.pageSize;
+                    rowsToDisplay = filteredRows.slice(start, end);
+                    
+                    const totalPages = Math.ceil(filteredRows.length / config.pageSize);
+                    
+                    let paginationHTML = `
+                        <div class="small text-muted fw-semibold">Showing ${start + 1} to ${Math.min(end, filteredRows.length)} of ${filteredRows.length} entries</div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                                    <button type="button" class="page-link" id="${tableId}_prev_btn">Prev</button>
+                                </li>
+                    `;
+                    
+                    for (let p = 1; p <= totalPages; p++) {
+                        paginationHTML += `
+                            <li class="page-item ${currentPage === p ? 'active' : ''}">
+                                <button type="button" class="page-link" id="${tableId}_page_${p}_btn">${p}</button>
+                            </li>
+                        `;
+                    }
+                    
+                    paginationHTML += `
+                                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                                    <button type="button" class="page-link" id="${tableId}_next_btn">Next</button>
+                                </li>
+                            </ul>
+                        </nav>
+                    `;
+                    navContainer.innerHTML = paginationHTML;
+
+                    // Bind page click events dynamically
+                    const prevBtn = document.getElementById(`${tableId}_prev_btn`);
+                    if (prevBtn && currentPage > 1) {
+                        prevBtn.addEventListener('click', () => { currentPage--; render(); });
+                    }
+                    const nextBtn = document.getElementById(`${tableId}_next_btn`);
+                    if (nextBtn && currentPage < totalPages) {
+                        nextBtn.addEventListener('click', () => { currentPage++; render(); });
+                    }
+                    for (let p = 1; p <= totalPages; p++) {
+                        const pBtn = document.getElementById(`${tableId}_page_${p}_btn`);
+                        if (pBtn) {
+                            pBtn.addEventListener('click', () => { currentPage = p; render(); });
+                        }
+                    }
+                }
+
+                rowsToDisplay.forEach(row => tbody.appendChild(row));
+            }
+
+            render();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Highlights active path sidebar menu item
+            const currentPath = window.location.pathname;
+            const currentParams = new URLSearchParams(window.location.search);
+            const currentTab = currentParams.get('tab') || 'schedules';
+            const sidebarLinks = document.querySelectorAll('#sidebar ul li a');
+            sidebarLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && href !== '#') {
+                    let linkPath = href;
+                    let linkTab = null;
+                    const qIdx = href.indexOf('?');
+                    if (qIdx !== -1) {
+                        linkPath = href.substring(0, qIdx);
+                        const linkParams = new URLSearchParams(href.substring(qIdx));
+                        linkTab = linkParams.get('tab');
+                    }
+                    
+                    if (currentPath === linkPath) {
+                        if (linkTab) {
+                            if (linkTab === currentTab) {
+                                link.parentElement.classList.add('active');
+                            }
+                        } else {
+                            link.parentElement.classList.add('active');
+                        }
+                    } else if (linkPath !== '/' && currentPath.includes(linkPath) && !linkTab) {
+                        link.parentElement.classList.add('active');
+                    }
+                }
+            });
+
+            // Toggle Sidebar for mobile responsive views
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleBtn = document.getElementById('sidebarToggle');
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('open');
+                    overlay.classList.toggle('d-none');
+                });
+            }
+
+            if (overlay) {
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('open');
+                    overlay.classList.add('d-none');
+                });
+            }
+
+            // Light / Dark mode toggles
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+            function updateToggleIcon(theme) {
+                if (themeToggleIcon) {
+                    if (theme === 'dark') {
+                        themeToggleIcon.className = 'fas fa-sun text-warning';
+                    } else {
+                        themeToggleIcon.className = 'fas fa-moon';
+                    }
+                }
+            }
+
+            // Set initial state of theme icons
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+            updateToggleIcon(currentTheme);
+
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', function() {
+                    const activeTheme = document.documentElement.getAttribute('data-bs-theme');
+                    const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
+                    
+                    document.documentElement.setAttribute('data-bs-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    updateToggleIcon(newTheme);
+                    
+                    // Trigger notification check for chart component resets if present
+                    window.dispatchEvent(new Event('themeChanged'));
+                });
+            }
+
+            // Trigger server side Flask flashes rendering as toasts
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        showToast("{{ message | safe }}", "{{ category }}");
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

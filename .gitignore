@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+students.db
+*.db
+instance/
+serviceAccountKey.json
+.vscode/

@@ -1,0 +1,418 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Console | UMS{% endblock %}
+
+{% block content %}
+<!-- Teacher Welcome Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="glass-card p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center" 
+             style="background: linear-gradient(135deg, var(--bg-surface), rgba(139, 92, 246, 0.05));">
+            <div class="mb-3 mb-md-0">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold text-uppercase mb-2" style="font-size: 0.72rem;">Academic Console</span>
+                <h3 class="mb-1 fw-black">Welcome back, <span class="text-gradient">{{ session.get('name', 'Professor') }}</span></h3>
+                <p class="mb-0 text-muted small">Access lectures scheduling, class registers, and student performance metrics.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('attendance.attendance_page') }}" class="btn btn-outline-primary px-3 py-2.5 rounded-3 fw-bold">
+                    <i class="fas fa-user-check me-2"></i> Attendance Register
+                </a>
+                <a href="{{ url_for('assignments.assignments_page') }}" class="btn btn-primary px-3 py-2.5 rounded-3 fw-bold">
+                    <i class="fas fa-plus-circle me-2"></i> New Assignment
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if active_session %}
+<!-- Active QR Attendance Session Widget -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="glass-card p-4 border-start border-purple border-4 shadow-lg text-center" 
+             style="background: linear-gradient(135deg, var(--bg-surface), rgba(139, 92, 246, 0.08)); border-radius: 20px;">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-3">
+                <div class="text-start">
+                    <span class="badge bg-purple px-3 py-2 rounded-pill fw-bold text-uppercase mb-2 text-white" style="background-color: var(--accent-primary);">
+                        <i class="fas fa-dot-circle fa-beat me-1"></i> Active QR Attendance
+                    </span>
+                    <h4 class="fw-black mb-1 text-dark">{{ active_session['subject'] }}</h4>
+                    <p class="text-muted small mb-0">Branch: <strong>{{ active_session['branch'] }}</strong> • Semester: <strong>{{ active_session['semester'] }}</strong></p>
+                </div>
+                <div class="mt-3 mt-md-0">
+                    <form action="/attendance/stop/{{ active_session['session_id'] }}" method="POST">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger px-4 py-2.5 rounded-pill fw-bold shadow-sm">
+                            <i class="fas fa-stop me-1"></i> Stop Attendance Manually
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-4 align-items-center justify-content-center">
+                <!-- QR Code Column -->
+                <div class="col-md-4 text-center">
+                    <div class="bg-white p-3 rounded-4 border d-inline-block shadow-sm">
+                        <img src="{{ active_session['qr_code'] }}" alt="Classroom QR Code" class="img-fluid" style="width: 220px; height: 220px;">
+                    </div>
+                    <div class="small text-muted mt-2"><i class="fas fa-info-circle me-1"></i>Students scan this image to open the check-in page.</div>
+                </div>
+
+                <!-- Token & Countdown Column -->
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-4 border shadow-sm">
+                        <small class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">6-Digit Numeric Token</small>
+                        <h1 class="display-3 fw-black text-primary tracking-widest mb-3" style="letter-spacing: 6px;">{{ active_session['class_token'] }}</h1>
+                        
+                        <div class="border-top pt-3">
+                            <small class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">Remaining Time</small>
+                            <h2 class="fw-extrabold text-danger" id="activeCountdown" data-remaining-seconds="{{ remaining_seconds }}">05:00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Present Stats Column -->
+                <div class="col-md-3">
+                    <div class="p-4 bg-purple bg-opacity-10 border border-purple border-opacity-25 rounded-4 shadow-sm text-center">
+                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem; background-color: var(--accent-primary);">
+                            <i class="fas fa-users-check"></i>
+                        </div>
+                        <small class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">Present Students</small>
+                        <h2 class="fw-black text-dark mb-0" id="presentCount">{{ present_count }}</h2>
+                        <small class="text-success fw-bold d-block mt-2"><i class="fas fa-sync fa-spin me-1"></i> Live updating</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Metrics Case -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-sm-6">
+        <div class="glass-card p-4 border-start border-primary border-4 shadow-sm text-start">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <small class="text-muted text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.5px;">My Total Students</small>
+                    <h3 class="fw-extrabold mb-0 text-dark mt-1">{{ students|length }}</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3"><i class="fas fa-user-graduate fs-4"></i></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-6">
+        <div class="glass-card p-4 border-start border-info border-4 shadow-sm text-start">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <small class="text-muted text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.5px;">Lectures Scheduled</small>
+                    <h3 class="fw-extrabold mb-0 text-dark mt-1">{{ today_classes|length }} Today</h3>
+                </div>
+                <div class="bg-info bg-opacity-10 text-info rounded-3 p-3"><i class="fas fa-calendar-check fs-4"></i></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 col-sm-12">
+        <div class="glass-card p-4 border-start border-warning border-4 shadow-sm text-start">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <small class="text-muted text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.5px;">Pending Submissions</small>
+                    <h3 class="fw-extrabold mb-0 text-dark mt-1">{{ pending_submissions }} Tasks</h3>
+                </div>
+                <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3"><i class="fas fa-clock-rotate-left fs-4"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Main Panel -->
+    <div class="col-lg-8">
+        
+        <!-- Timeline of Classes Today -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-list-check text-primary me-2"></i>Lectures Today</h5>
+        <div class="glass-card mb-4 overflow-hidden">
+            <div class="list-group list-group-flush">
+                {% for cls in today_classes %}
+                <div class="list-group-item p-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center bg-transparent border-bottom border-light border-opacity-10 g-3">
+                    <div class="d-flex align-items-center mb-3 mb-sm-0">
+                        <div class="bg-light rounded p-2.5 text-center me-3" style="width: 75px; border: 1px solid var(--border-color);">
+                            <span class="d-block fw-bold text-dark" style="font-size: 0.85rem;">{{ cls['time_slot'].split(' ')[0] }}</span>
+                            <small class="text-muted" style="font-size: 0.65rem;">{{ cls['time_slot'].split(' ')[2] if cls['time_slot'].count(' ') >= 2 else '' }}</small>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark">{{ cls['subject'] }}</h6>
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.7rem;">
+                                {{ cls['branch'] }} • Semester {{ cls['semester'] }}
+                            </span>
+                            <small class="text-muted d-block mt-1"><i class="fas fa-map-marker-alt me-1 text-danger"></i>Room: {{ cls['room'] }}</small>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('attendance.attendance_page') }}?branch={{ cls['branch'] }}&semester={{ cls['semester'] }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-2 fw-bold">
+                            <i class="fas fa-clipboard-user me-1"></i> Manual
+                        </a>
+                        {% if active_session %}
+                            <button class="btn btn-sm btn-purple rounded-pill px-3 py-2 fw-bold text-white opacity-50 border-0" disabled style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);">
+                                <i class="fas fa-qrcode me-1"></i> QR Active
+                            </button>
+                        {% else %}
+                            <form action="{{ url_for('attendance.start_attendance') }}" method="POST" class="d-inline">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="timetable_id" value="{{ cls['id'] }}">
+                                <button type="submit" class="btn btn-sm btn-purple rounded-pill px-3 py-2 fw-bold text-white border-0" style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);">
+                                    <i class="fas fa-qrcode me-1"></i> Start QR
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="list-group-item p-5 text-center bg-transparent text-muted">
+                    <i class="fas fa-calendar-minus fa-3x mb-3 text-secondary opacity-30"></i>
+                    <h6 class="fw-bold text-dark">No classes scheduled today</h6>
+                    <p class="small text-muted mb-0">Enjoy your preparation time!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Student Performance Directory -->
+        <div class="mb-3">
+            <h5 class="fw-bold mb-0 d-flex align-items-center"><i class="fas fa-users-viewfinder text-success me-2"></i>Student Directory</h5>
+        </div>
+
+        <div class="glass-card overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="studentDirectoryTable">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Student Details</th>
+                            <th>Average Grade</th>
+                            <th class="text-center pe-4">Metrics</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td class="fw-bold text-dark ps-4">{{ student['reg'] }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle text-white d-flex justify-content-center align-items-center me-3" 
+                                         style="width: 34px; height: 34px; font-weight: bold; background: var(--gradient-primary); font-size: 0.82rem;">
+                                        {{ student['name'][0] }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark" style="font-size: 0.88rem;">{{ student['name'] }}</div>
+                                        <small class="text-muted" style="font-size: 0.72rem;">{{ student['branch'] }} • Sem {{ student['semester'] }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center" style="width: 140px;">
+                                    <span class="fw-bold text-dark me-2" style="font-size: 0.8rem;">{{ student['avg'] }}%</span>
+                                    <div class="progress flex-grow-1" style="height: 6px; border-radius: 4px; background-color: var(--border-accent);">
+                                        {% set percent = student['avg']|int if student['avg'] else 0 %}
+                                        {% set bar_color = 'success' if percent >= 75 else 'primary' if percent >= 60 else 'warning' if percent >= 40 else 'danger' %}
+                                        <div class="progress-bar bg-{{ bar_color }}" role="progressbar" style="width: {{ percent }}%;" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center pe-4">
+                                <a href="{{ url_for('dashboard.student', reg=student['reg']) }}" class="btn btn-sm btn-light border p-2" title="Analyze Performance">
+                                    <i class="fas fa-chart-line text-primary"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted bg-transparent">
+                                <i class="fas fa-users-slash fa-2x mb-2 opacity-30"></i>
+                                <p class="mb-0">No student files registered.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar Panel Widgets -->
+    <div class="col-lg-4">
+        <!-- Attendance Metrics Analytics -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-chart-pie text-info me-2"></i>Attendance Intelligence</h5>
+        <div class="glass-card p-4 mb-4 text-center">
+            <small class="text-muted text-uppercase fw-bold d-block mb-3" style="font-size: 0.68rem; letter-spacing: 0.5px;">Mean Student Attendance</small>
+            <div style="height: 180px; position: relative;" class="mx-auto mb-3">
+                <canvas id="avgAttendanceChart"></canvas>
+                <!-- Centered overlay metrics -->
+                <div class="position-absolute top-50 start-50 translate-middle">
+                    <h3 class="fw-extrabold mb-0 text-gradient">84.2%</h3>
+                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.58rem;">Aggregate</small>
+                </div>
+            </div>
+            <p class="text-success small mb-0 fw-bold"><i class="fas fa-caret-up me-1"></i> +2.4% aggregate since last term</p>
+            
+            <hr class="opacity-10 my-3">
+            
+            <!-- Subject wise attendance bar graphs -->
+            <small class="text-muted text-uppercase fw-bold d-block mb-2 text-start" style="font-size: 0.68rem; letter-spacing: 0.5px;">Subject wise Engagement</small>
+            <div style="height: 150px;">
+                <canvas id="teacherSubjectChart" 
+                        data-labels="{% for cls in today_classes[:3] %}{{ cls['subject'][:10] }}{% if not loop.last %},{% endif %}{% endfor %}"></canvas>
+            </div>
+        </div>
+
+        <!-- Class Actions & Notifications -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-paper-plane text-warning me-2"></i>Console Actions</h5>
+        <div class="glass-card p-3 mb-4">
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('messages.messages') }}" class="btn btn-primary py-3 rounded-3 shadow d-flex align-items-center justify-content-center">
+                    <i class="fas fa-envelope-open-text me-2 fs-5"></i>
+                    <span>Open Messaging Inbox</span>
+                </a>
+                <button type="button" class="btn btn-light py-3 rounded-3 border d-flex align-items-center justify-content-center text-dark" 
+                        onclick="showToast('Syllabus tracker is up to date!', 'success')">
+                    <i class="fas fa-list-progress me-2 fs-5 text-secondary"></i>
+                    <span>Track Syllabus Details</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Initialize Enterprise Datagrid Table
+        initializeEnterpriseTable('studentDirectoryTable', { pageSize: 10 });
+
+        // Circular Doughnut aggregate attendance chart
+        const avgCtx = document.getElementById('avgAttendanceChart').getContext('2d');
+        const trackColor = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#1e293b' : '#e2e8f0';
+        
+        const avgChart = new Chart(avgCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Attending', 'Absent'],
+                datasets: [{
+                    data: [84.2, 15.8],
+                    backgroundColor: ['#8b5cf6', trackColor],
+                    borderWidth: 0,
+                    cutout: '80%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                }
+            }
+        });
+
+        // Subject attendance bar chart logic
+        const subjectCanvas = document.getElementById('teacherSubjectChart');
+        if (subjectCanvas) {
+            const labelsStr = subjectCanvas.dataset.labels || '';
+            const labels = labelsStr.split(',').filter(l => l.trim() !== '');
+            if (labels.length === 0) labels.push("No Lectures");
+
+            const subjectCtx = subjectCanvas.getContext('2d');
+            const subChart = new Chart(subjectCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Attendance %',
+                        data: [82, 89, 74].slice(0, labels.length),
+                        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                        borderRadius: 6,
+                        maxBarThickness: 24
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { display: false },
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 9, family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+
+            // Adjust charts when dark theme toggled
+            window.addEventListener('themeChanged', function() {
+                const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+                const newTrack = currentTheme === 'dark' ? '#1e293b' : '#e2e8f0';
+                
+                avgChart.data.datasets[0].backgroundColor[1] = newTrack;
+                avgChart.update();
+            });
+        }
+    });
+</script>
+
+{% if active_session %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const countdownEl = document.getElementById("activeCountdown");
+        let remainingSeconds = parseInt(countdownEl.dataset.remainingSeconds);
+        
+        // Countdown Timer logic
+        const timerInterval = setInterval(function() {
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                countdownEl.innerHTML = "EXPIRED";
+                countdownEl.classList.remove("text-danger");
+                countdownEl.classList.add("text-muted");
+            } else {
+                remainingSeconds--;
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
+                countdownEl.innerHTML = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            }
+        }, 1000);
+
+        // Live Stats Poller logic
+        const pollerInterval = setInterval(function() {
+            fetch("/attendance/session/{{ active_session['session_id'] }}/stats")
+                .then(response => response.json())
+                .then(data => {
+                    if (data.present_count !== undefined) {
+                        document.getElementById("presentCount").innerText = data.present_count;
+                    }
+                    if (data.expired) {
+                        clearInterval(pollerInterval);
+                        countdownEl.innerHTML = "EXPIRED";
+                        countdownEl.classList.remove("text-danger");
+                        countdownEl.classList.add("text-muted");
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    }
+                })
+                .catch(err => console.error("Error polling stats:", err));
+        }, 3000);
+    });
+</script>
+{% endif %}
+{% endblock %}

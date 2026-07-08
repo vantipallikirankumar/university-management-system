@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Test Results - {{ submission.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('online_tests.list_tests') }}" class="btn btn-light rounded-pill shadow-sm mb-3">
+        <i class="fas fa-arrow-left me-2"></i>Back to Tests
+    </a>
+    <div class="card border-0 shadow-sm rounded-4 glass overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-8 p-4">
+                <h4 class="fw-bold mb-1">{{ submission.title }} - Results</h4>
+                <p class="text-muted mb-0">Submitted on {{ submission.submitted_at }}</p>
+            </div>
+            <div class="col-md-4 bg-primary bg-opacity-10 p-4 text-center d-flex flex-column justify-content-center border-start">
+                <h6 class="text-primary text-uppercase fw-bold small mb-1">Total Score</h6>
+                <div class="display-5 fw-bold text-primary">{{ submission.total_marks }} / {{ max_marks }}</div>
+                <div class="text-primary fw-bold">{{ ((submission.total_marks / max_marks) * 100) | round(1) }}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for ans in answers %}
+<div class="card border-0 shadow-sm rounded-4 glass mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-3">
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">Question {{ loop.index }}</span>
+            <span class="badge bg-{{ 'success' if ans.marks_obtained > (ans.max_marks / 2) else 'danger' }} bg-opacity-10 text-{{ 'success' if ans.marks_obtained > (ans.max_marks / 2) else 'danger' }} rounded-pill px-3 py-2">
+                {{ ans.marks_obtained }} / {{ ans.max_marks }} Marks
+            </span>
+        </div>
+        <h6 class="fw-bold mb-3">{{ ans.question_text }}</h6>
+        
+        <div class="mb-3">
+            <small class="text-secondary fw-bold text-uppercase d-block mb-1">Your Answer</small>
+            <div class="p-3 bg-light rounded-3 border">
+                {{ ans.answer_text }}
+            </div>
+        </div>
+        
+        {% if ans.teacher_feedback %}
+        <div class="mb-0">
+            <small class="text-success fw-bold text-uppercase d-block mb-1"><i class="fas fa-comment-dots me-1"></i> Teacher Feedback</small>
+            <div class="p-3 bg-success bg-opacity-10 rounded-3 border-start border-success border-4">
+                {{ ans.teacher_feedback }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<div class="text-center mb-5">
+    <button class="btn btn-primary rounded-pill px-5 shadow-lg" onclick="window.print()">
+        <i class="fas fa-print me-2"></i>Download Result (PDF)
+    </button>
+</div>
+{% endblock %}

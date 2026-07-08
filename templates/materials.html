@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Study Materials{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4 mt-2">
+    <div class="col-md-8">
+        <h3 class="fw-bold text-dark"><i class="fas fa-book-open me-2 text-warning"></i> Study Materials</h3>
+        <p class="text-secondary mb-0">Access supplementary docs, lecture notes, and videos.</p>
+    </div>
+    {% if session['role'] == 'admin' %}
+    <div class="col-md-4 text-end">
+        <button type="button" class="btn btn-primary fw-bold shadow-sm px-4 rounded-pill" data-bs-toggle="modal" data-bs-target="#uploadMaterialModal">
+            <i class="fas fa-cloud-upload-alt me-1"></i> Upload Material
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header py-3">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-folder-open me-2 text-secondary"></i> Course Resources</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" id="materialsTable">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Subject</th>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Date Uploaded</th>
+                                <th class="pe-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for material in materials %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded p-2 text-center me-3" style="width: 40px;">
+                                            <i class="fas fa-graduation-cap text-primary"></i>
+                                        </div>
+                                        <span>{{ subjects.get(material['subject'], material['subject']) }}</span>
+                                    </div>
+                                </td>
+                                <td class="fw-bold text-dark">{{ material['title'] }}</td>
+                                <td>
+                                    {% if material['type'] == 'document' %}
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20 px-3 py-1 rounded-pill"><i class="fas fa-file-pdf me-1"></i> Document</span>
+                                    {% elif material['type'] == 'presentation' %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 px-3 py-1 rounded-pill"><i class="fas fa-file-powerpoint me-1"></i> Presentation</span>
+                                    {% elif material['type'] == 'video' %}
+                                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20 px-3 py-1 rounded-pill"><i class="fas fa-video me-1"></i> Video Link</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-20 px-3 py-1 rounded-pill"><i class="fas fa-paperclip me-1"></i> Other</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-secondary small fw-bold"><i class="fas fa-clock text-muted me-1"></i> {{ material['date'] }}</td>
+                                <td class="pe-4 text-center">
+                                    <a href="{{ material['file_path'] }}" target="_blank" class="btn btn-sm btn-light border text-dark fw-bold rounded-pill shadow-sm px-3">
+                                        <i class="fas fa-download me-1 text-primary"></i> Access
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-box-open fa-3x mb-3 opacity-25"></i>
+                                        <h5 class="fw-bold text-dark">No study materials found</h5>
+                                        <p class="mb-0 small">Resources uploaded by faculty will appear here.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer text-center bg-transparent border-top py-3">
+                <span class="small text-muted fw-bold"><i class="fas fa-shield-alt text-success me-1"></i> Files are securely hosted</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if session['role'] == 'admin' %}
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadMaterialModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-cloud-upload-alt me-2 text-primary"></i>Upload Study Material</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('assignments.upload_material') }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Subject</label>
+                        <select name="subject" class="form-select bg-light fw-bold" required>
+                            {% for code, name in subjects.items() %}
+                            <option value="{{ code }}">{{ name }} ({{ code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Material Title</label>
+                        <input type="text" name="title" class="form-control bg-light fw-bold" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Material Type</label>
+                        <select name="type" class="form-select bg-light fw-bold text-dark">
+                            <option value="document">Document/Notes (PDF/DOCX)</option>
+                            <option value="presentation">Presentation (PPT)</option>
+                            <option value="video">Video Embed Link</option>
+                            <option value="other">Other Asset</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">File Attachment</label>
+                        <input type="file" name="file" class="form-control bg-light" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Upload File</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        initializeEnterpriseTable('materialsTable', { pageSize: 10 });
+    });
+</script>
+{% endblock %}
+

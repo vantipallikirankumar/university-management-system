@@ -1,0 +1,515 @@
+{% extends 'base.html' %}
+{% block title %}Fee Payment{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4 mt-2">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-dark"><i class="fas fa-receipt me-2 text-primary"></i> Fee & Payments</h3>
+        <p class="text-secondary mb-0">Manage and track your academic fees.</p>
+    </div>
+    {% if session['role'] == 'admin' %}
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-outline-primary fw-bold shadow-sm px-4 rounded-pill border-2 me-2" data-bs-toggle="modal" data-bs-target="#manageFeesModal">
+            <i class="fas fa-edit me-2"></i> Manage Student Fees
+        </button>
+    </div>
+    {% elif session['role'] == 'student' %}
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary fw-bold shadow-sm px-4 rounded-pill" data-bs-toggle="modal" data-bs-target="#payFeeModal">
+            <i class="fas fa-credit-card me-2"></i> Pay Now
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+{% if session['role'] == 'student' %}
+<div class="row mb-4">
+    <!-- College Fees Column -->
+    <div class="col-md-6 mb-4 mb-md-0">
+        <h6 class="fw-bold text-uppercase text-secondary small mb-3"><i class="fas fa-university me-2 text-primary"></i> Academic Tuition Fees</h6>
+        <div class="row g-3">
+            <div class="col-4">
+                <div class="card h-100 border-start border-primary border-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="text-secondary fw-bold text-uppercase x-small mb-1" style="font-size: 0.65rem;">Total</div>
+                        <div class="h5 mb-0 fw-bold text-primary">₹{{ total_fee }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card h-100 border-start border-success border-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="text-secondary fw-bold text-uppercase x-small mb-1" style="font-size: 0.65rem;">Paid</div>
+                        <div class="h5 mb-0 fw-bold text-success">₹{{ paid }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card h-100 border-start {% if balance > 0 %}border-danger{% else %}border-success{% endif %} border-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="text-secondary fw-bold text-uppercase x-small mb-1" style="font-size: 0.65rem;">Due</div>
+                        <div class="h5 mb-0 fw-bold {% if balance > 0 %}text-danger{% else %}text-success{% endif %}">₹{{ balance }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Exam Fees Column -->
+    <div class="col-md-6">
+        <h6 class="fw-bold text-uppercase text-secondary small mb-3"><i class="fas fa-file-signature me-2 text-info"></i> Semester Registration Fees</h6>
+        <div class="row g-3">
+            <div class="col-4">
+                <div class="card h-100 border-start border-info border-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="text-secondary fw-bold text-uppercase x-small mb-1" style="font-size: 0.65rem;">Total</div>
+                        <div class="h5 mb-0 fw-bold text-info">₹{{ exam_fee }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card h-100 border-start border-success border-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="text-secondary fw-bold text-uppercase x-small mb-1" style="font-size: 0.65rem;">Paid</div>
+                        <div class="h5 mb-0 fw-bold text-success">₹{{ paid_exam }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card h-100 border-start {% if balance_exam > 0 %}border-danger{% else %}border-success{% endif %} border-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="text-secondary fw-bold text-uppercase x-small mb-1" style="font-size: 0.65rem;">Due</div>
+                        <div class="h5 mb-0 fw-bold {% if balance_exam > 0 %}text-danger{% else %}text-success{% endif %}">₹{{ balance_exam }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if session['role'] == 'admin' %}
+<ul class="nav nav-pills mb-4" id="adminFeesTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-bold px-4 py-2 rounded-pill shadow-sm" id="ledger-tab" data-bs-toggle="pill" data-bs-target="#ledger-content" type="button" role="tab"><i class="fas fa-user-graduate me-2"></i>Student Fee Ledger</button>
+    </li>
+    <li class="nav-item ms-2" role="presentation">
+        <button class="nav-link fw-bold px-4 py-2 rounded-pill shadow-sm" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-content" type="button" role="tab"><i class="fas fa-history me-2"></i>Transaction History</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="adminFeesTabContent">
+    <!-- Tab 1: Student Fee Ledger -->
+    <div class="tab-pane fade show active" id="ledger-content" role="tabpanel">
+        <!-- Student list table -->
+        <div class="card shadow-sm border-0">
+            <div class="card-header py-3">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-users me-2 text-secondary"></i> Student Accounts & Balances</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="studentsFeeTable">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Student Details</th>
+                                <th>Tuition Fee Details</th>
+                                <th>Exam Fee Details</th>
+                                <th>Total Balances</th>
+                                <th class="text-center pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in student_summaries %}
+                            {% set college_bal = student['total_college_fee'] - student['paid_college_fee'] %}
+                            {% set exam_bal = student['total_exam_fee'] - student['paid_exam_fee'] %}
+                            {% set total_bal = college_bal + exam_bal %}
+                            <tr class="student-row" data-name="{{ student['name']|lower }}" data-reg="{{ student['reg'] }}" data-branch="{{ student['branch']|lower }}">
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark fs-6">{{ student['name'] }}</div>
+                                    <div class="text-secondary small">ID: <span class="fw-bold">{{ student['reg'] }}</span> | {{ student['branch'] }} - Sem {{ student['semester'] }}</div>
+                                </td>
+                                <td>
+                                    <div class="small"><span class="text-secondary">Liability:</span> <span class="fw-bold text-primary">₹{{ student['total_college_fee'] }}</span></div>
+                                    <div class="small"><span class="text-secondary">Cleared:</span> <span class="fw-bold text-success">₹{{ student['paid_college_fee'] }}</span></div>
+                                    <div class="small"><span class="text-secondary">Pending:</span> <span class="fw-bold {% if college_bal > 0 %}text-danger{% elif college_bal < 0 %}text-success{% else %}text-muted{% endif %}">₹{{ college_bal }}</span></div>
+                                </td>
+                                <td>
+                                    <div class="small"><span class="text-secondary">Liability:</span> <span class="fw-bold text-info">₹{{ student['total_exam_fee'] }}</span></div>
+                                    <div class="small"><span class="text-secondary">Cleared:</span> <span class="fw-bold text-success">₹{{ student['paid_exam_fee'] }}</span></div>
+                                    <div class="small"><span class="text-secondary">Pending:</span> <span class="fw-bold {% if exam_bal > 0 %}text-danger{% elif exam_bal < 0 %}text-success{% else %}text-muted{% endif %}">₹{{ exam_bal }}</span></div>
+                                </td>
+                                <td>
+                                    <div class="fs-6 fw-bold {% if total_bal > 0 %}text-danger{% else %}text-success{% endif %}">
+                                        ₹{{ total_bal }}
+                                    </div>
+                                    <div class="small">
+                                        {% if total_bal == 0 %}
+                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill"><i class="fas fa-check-circle me-1"></i> Paid</span>
+                                        {% elif total_bal < 0 %}
+                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill"><i class="fas fa-check-circle me-1"></i> Paid (Credit)</span>
+                                        {% else %}
+                                            <span class="badge bg-danger bg-opacity-10 text-danger px-2 py-1 rounded-pill"><i class="fas fa-exclamation-circle me-1"></i> Outstanding</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 me-1 mb-1 mb-xl-0" data-reg="{{ student['reg'] }}" data-name="{{ student['name'] }}" onclick="openRecordPayment(this)">
+                                        <i class="fas fa-cash-register me-1"></i> Record Pay
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3" data-reg="{{ student['reg'] }}" data-fee="{{ student['total_college_fee'] }}" data-exam="{{ student['total_exam_fee'] }}" onclick="openEditFees(this)">
+                                        <i class="fas fa-edit me-1"></i> Adjust
+                                    </button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted bg-transparent">
+                                    <i class="fas fa-users-slash fa-3x mb-3 opacity-25"></i>
+                                    <h5 class="fw-bold text-dark">No student records found.</h5>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab 2: Transaction History -->
+    <div class="tab-pane fade" id="history-content" role="tabpanel">
+        <div class="card shadow-sm border-0">
+            <div class="card-header py-3">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-history me-2 text-secondary"></i> Payment Ledger</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="adminTransactionTable">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Student Reg</th>
+                                <th>Name</th>
+                                <th>Transaction Record</th>
+                                <th>Category</th>
+                                <th>Timestamp</th>
+                                <th>Value Processed</th>
+                                <th>Clearance</th>
+                                <th class="text-center pe-4">Documentation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td class="fw-bold text-dark ps-4">{{ payment['student_reg'] }}</td>
+                                <td class="fw-bold text-dark">{{ payment['name'] }}</td>
+                                <td class="text-monospace text-secondary text-uppercase small fw-bold">#{{ payment['transaction_id'] }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fw-bold">{{ payment['fee_type'] }}</span>
+                                </td>
+                                <td class="text-secondary small fw-bold"><i class="fas fa-clock text-muted me-1"></i> {{ payment['payment_date'] }}</td>
+                                <td class="fw-bold text-success fs-6">₹{{ payment['amount'] }}</td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i> {{ payment['status'] }}</span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a href="{{ url_for('fees.view_receipt', transaction_id=payment['transaction_id']) }}" class="btn btn-sm btn-light border text-dark shadow-sm rounded-pill px-3 fw-bold">
+                                        <i class="fas fa-file-invoice me-1 text-primary"></i> Receipt
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted bg-transparent">
+                                    <i class="fas fa-wallet fa-3x mb-3 opacity-25"></i>
+                                    <h5 class="fw-bold text-dark">No Ledger History.</h5>
+                                    <p class="mb-0 small">Transactions will appear here once processed.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Student View: Standard Ledger -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header py-3">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-history me-2 text-secondary"></i> Payment Ledger</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="studentTransactionTable">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Transaction Record</th>
+                                <th>Category</th>
+                                <th>Timestamp</th>
+                                <th>Value Processed</th>
+                                <th>Clearance</th>
+                                <th class="text-center pe-4">Documentation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td class="text-monospace text-secondary ps-4 text-uppercase small fw-bold">#{{ payment['transaction_id'] }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fw-bold">{{ payment['fee_type'] }}</span>
+                                </td>
+                                <td class="text-secondary small fw-bold"><i class="fas fa-clock text-muted me-1"></i> {{ payment['payment_date'] }}</td>
+                                <td class="fw-bold text-success fs-6">₹{{ payment['amount'] }}</td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i> {{ payment['status'] }}</span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a href="{{ url_for('fees.view_receipt', transaction_id=payment['transaction_id']) }}" class="btn btn-sm btn-light border text-dark shadow-sm rounded-pill px-3 fw-bold">
+                                        <i class="fas fa-file-invoice me-1 text-primary"></i> Receipt
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted bg-transparent">
+                                    <i class="fas fa-wallet fa-3x mb-3 opacity-25"></i>
+                                    <h5 class="fw-bold text-dark">No Ledger History.</h5>
+                                    <p class="mb-0 small">Transactions will appear here once processed.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if session['role'] == 'student' %}
+<!-- Pay Fee Modal -->
+<div class="modal fade" id="payFeeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-shield-alt me-2 text-success"></i>Secure Terminal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('fees.pay_fee') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="alert alert-info bg-opacity-10 text-info border-info border-opacity-25 py-2 small fw-bold mb-4">
+                        <i class="fas fa-info-circle me-1 text-info"></i> Mock Gateway Sandbox Mode active.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Financial Category</label>
+                        <select name="fee_type" id="feeTypeSelect" class="form-select bg-light fw-bold text-dark mb-3" onchange="updateMaxLimit()">
+                            <option value="College Fee">Academic Tuition Fee (Bal: ₹{{ balance }})</option>
+                            <option value="Semester Exam Fee">Semester Registration Fee (Bal: ₹{{ balance_exam }})</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Payment Amount (₹)</label>
+                        <input type="number" name="amount" id="paymentAmount" class="form-control form-control-lg bg-light text-dark fw-bold" placeholder="0.00" required>
+                        <div class="small fw-bold text-danger mt-1 text-end" id="limitLabel">Remaining liability must be cleared.</div>
+                    </div>
+                    
+                    <script>
+                        function updateMaxLimit() {
+                            const type = document.getElementById('feeTypeSelect').value;
+                            const amountInput = document.getElementById('paymentAmount');
+                            const limitLabel = document.getElementById('limitLabel');
+                            
+                            const collegeBal = Number("{{ balance }}");
+                            const examBal = Number("{{ balance_exam }}");
+                            
+                            const currentBal = type === 'College Fee' ? collegeBal : examBal;
+                            if (currentBal <= 0) {
+                                amountInput.max = 0;
+                                amountInput.disabled = true;
+                                limitLabel.innerText = 'No outstanding liability to clear.';
+                            } else {
+                                amountInput.max = currentBal;
+                                amountInput.disabled = false;
+                                limitLabel.innerText = 'Max clearable limit: ₹' + currentBal;
+                            }
+                        }
+                        // Initial call
+                        document.addEventListener("DOMContentLoaded", updateMaxLimit);
+                    </script>
+
+                    <div class="mb-2 mt-4">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Routing Protocol</label>
+                        <select class="form-select bg-light mb-3 fw-bold text-dark">
+                            <option value="card">Visa / Mastercard / AMEX</option>
+                            <option value="upi">Unified Payments Interface (UPI)</option>
+                            <option value="netbanking">Direct Bank Transfer</option>
+                        </select>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text bg-light text-secondary"><i class="far fa-credit-card"></i></span>
+                            <input type="text" class="form-control bg-light opacity-75" placeholder="Card Number" value="•••• •••• •••• 1234" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4"><i class="fas fa-lock me-2"></i> Authorize Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if session['role'] == 'admin' %}
+<!-- Manage Student Fees Modal -->
+<div class="modal fade" id="manageFeesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-graduation-cap me-2 text-primary"></i>Adjust Student Core Fees</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('fees.update_student_fee') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-bold small text-uppercase">Registration ID</label>
+                        <input type="text" name="reg" id="editFeesReg" class="form-control rounded-3 py-2 fw-bold text-dark" placeholder="e.g. 2401001" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-bold small text-uppercase">Revised College Fee (₹)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold border-0 px-3">₹</span>
+                            <input type="number" name="fee" id="editFeesTuition" class="form-control rounded-end-3 py-2 fw-bold text-dark" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-dark fw-bold small text-uppercase">Revised Exam Fee (₹)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold border-0 px-3">₹</span>
+                            <input type="number" name="exam_fee" id="editFeesExam" class="form-control rounded-end-3 py-2 fw-bold text-dark" placeholder="0.00">
+                        </div>
+                        <div class="small text-muted mt-2">Adjusting these will reflect immediately on the student's dashboard and balance calculations.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Authorize Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Record Payment Modal -->
+<div class="modal fade" id="recordPaymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-cash-register me-2 text-success"></i>Record Manual Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('fees.record_payment') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="reg" id="recordPaymentReg">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Student Account</label>
+                        <div id="recordPaymentStudentName" class="fw-bold fs-6 text-dark bg-light p-2 rounded">Select a student</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Financial Category</label>
+                        <select name="fee_type" class="form-select bg-light fw-bold text-dark">
+                            <option value="College Fee">Academic Tuition Fee</option>
+                            <option value="Semester Exam Fee">Semester Registration Fee</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Payment Amount (₹)</label>
+                        <input type="number" name="amount" class="form-control bg-light text-dark fw-bold" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Payment Mode</label>
+                        <select name="payment_mode" class="form-select bg-light fw-bold text-dark">
+                            <option value="Cash">Cash</option>
+                            <option value="Check / DD">Check / DD</option>
+                            <option value="UPI / Online Transfer">UPI / Online Transfer</option>
+                            <option value="Scholarship / Waiver">Scholarship / Waiver</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Transaction Ref ID (Optional)</label>
+                        <input type="text" name="ref_id" class="form-control bg-light text-dark fw-bold" placeholder="e.g. CHQ123456 or bank transaction ref">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success px-4"><i class="fas fa-check-circle me-2"></i> Record Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditFees(btn) {
+        const reg = btn.getAttribute('data-reg');
+        const currentFee = btn.getAttribute('data-fee');
+        const currentExamFee = btn.getAttribute('data-exam');
+        const modal = document.getElementById('manageFeesModal');
+        if (modal) {
+            const regInput = document.getElementById('editFeesReg');
+            const feeInput = document.getElementById('editFeesTuition');
+            const examFeeInput = document.getElementById('editFeesExam');
+            if (regInput) regInput.value = reg;
+            if (feeInput) feeInput.value = currentFee;
+            if (examFeeInput) examFeeInput.value = currentExamFee;
+            
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+        }
+    }
+
+    function openRecordPayment(btn) {
+        const reg = btn.getAttribute('data-reg');
+        const name = btn.getAttribute('data-name');
+        const modal = document.getElementById('recordPaymentModal');
+        if (modal) {
+            const regInput = document.getElementById('recordPaymentReg');
+            const nameDisplay = document.getElementById('recordPaymentStudentName');
+            if (regInput) regInput.value = reg;
+            if (nameDisplay) nameDisplay.innerText = name + ' (' + reg + ')';
+            
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+        }
+    }
+</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        if (document.getElementById('studentsFeeTable')) {
+            initializeEnterpriseTable('studentsFeeTable', { pageSize: 10 });
+        }
+        if (document.getElementById('adminTransactionTable')) {
+            initializeEnterpriseTable('adminTransactionTable', { pageSize: 10 });
+        }
+        if (document.getElementById('studentTransactionTable')) {
+            initializeEnterpriseTable('studentTransactionTable', { pageSize: 10 });
+        }
+    });
+</script>
+{% endblock %}
+

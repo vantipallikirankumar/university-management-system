@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #1e2a38;
+            position: fixed;
+            color: white;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+        }
+
+        .content {
+            margin-left: 220px;
+            padding: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 5px #ccc;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h2 style="text-align:center;">Admin Panel</h2>
+
+        <a href="#">Dashboard</a>
+        <a href="#">Students</a>
+        <a href="#">Courses</a>
+        <a href="#">Timetable</a>
+        <a href="#">Attendance</a>
+        <a href="#">Assignments</a>
+        <a href="#">Exams</a>
+        <a href="#">Complaints</a>
+        <a href="#">Placements</a>
+        <a href="#">Logout</a>
+
+    </div>
+
+
+    <div class="content">
+
+        <h2>Admin Dashboard</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>Total Students</h3>
+                <h2>450</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Courses</h3>
+                <h2>35</h2>
+            </div>
+
+            <div class="card">
+                <h3>Assignments Submitted</h3>
+                <h2>120</h2>
+            </div>
+
+            <div class="card">
+                <h3>Complaints</h3>
+                <h2>5</h2>
+            </div>
+
+            <div class="card">
+                <h3>Today's Classes</h3>
+                <p>8 Classes Scheduled</p>
+            </div>
+
+            <div class="card">
+                <h3>Announcements</h3>
+                <p>New semester begins Monday</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ website_name }} | Excellence in Education</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Overrides to adapt main CSS layout for static landing page */
+        .landing-nav {
+            background: var(--header-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .hero-section {
+            padding: 120px 0 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-glow {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            top: -10%;
+            right: 5%;
+            z-index: -1;
+        }
+        .portal-card {
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .portal-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .stat-card {
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--glass-bg);
+        }
+    </style>
+</head>
+<body class="bg-canvas">
+
+    <!-- Glowing effect background -->
+    <div class="hero-glow"></div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar navbar-expand-lg fixed-top landing-nav py-3">
+        <div class="container">
+            <a class="navbar-brand fw-extrabold fs-4 text-gradient d-flex align-items-center" href="/">
+                <i class="fas fa-university me-2 text-primary"></i>
+                <span>{{ website_name }}</span>
+            </a>
+            
+            <div class="d-flex align-items-center ms-auto">
+                <!-- Theme toggle -->
+                <button class="btn btn-link text-main me-3 p-2 shadow-none border-0" id="themeToggleBtn" type="button" aria-label="Toggle theme">
+                    <i id="themeToggleIcon" class="fas fa-moon fs-5"></i>
+                </button>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                    <i class="fas fa-right-to-bracket me-2"></i> Portal Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center text-lg-start">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <h1 class="display-3 fw-black mb-3">
+                        Shaping the <span class="text-gradient">Leaders</span> of Tomorrow
+                    </h1>
+                    <p class="lead text-muted mb-4 fs-5" style="line-height: 1.8;">
+                        Welcome to {{ website_name }}, a premier institute dedicated to advancing engineering education, ground-breaking research, and professional placements. Access your personalized portal to manage academic tasks natively.
+                    </p>
+                    
+                    <!-- Stats Section -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-4">
+                            <div class="p-3 text-center stat-card shadow-sm">
+                                <h3 class="fw-bold mb-1 text-primary text-gradient">{{ student_count }}+</h3>
+                                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Enrolled Students</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 text-center stat-card shadow-sm">
+                                <h3 class="fw-bold mb-1 text-success text-gradient">{{ faculty_count }}+</h3>
+                                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Active Faculty</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 text-center stat-card shadow-sm">
+                                <h3 class="fw-bold mb-1 text-warning text-gradient">96.8%</h3>
+                                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Placement Rate</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-5 text-center">
+                    <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=600&auto=format&fit=crop" 
+                         class="img-fluid rounded-4 shadow-lg border border-5 border-white border-opacity-10" 
+                         alt="University Graduation Banner" style="max-height: 400px; object-fit: cover; width: 100%;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Access Portals Gateway -->
+    <section class="py-5 bg-light bg-opacity-10 border-top border-bottom border-light border-opacity-10">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold text-uppercase mb-2" style="font-size: 0.75rem;">ERP Gateways</span>
+                <h2 class="fw-bold">Dynamic Campus Portals</h2>
+                <p class="text-muted">Choose your designated interface to access relevant academic details.</p>
+            </div>
+            
+            <div class="row g-4 justify-content-center">
+                <!-- Student Portal -->
+                <div class="col-md-4">
+                    <div class="card portal-card border-0 shadow-sm h-100 p-3">
+                        <div class="card-body text-center d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-4 p-4 mx-auto mb-4 d-inline-flex">
+                                    <i class="fas fa-user-graduate fa-3x"></i>
+                                </div>
+                                <h4 class="fw-bold mb-3">Student Portal</h4>
+                                <p class="text-muted small px-3">Access marks records, exam timetables, fee history, and online test submissions.</p>
+                            </div>
+                            <a href="{{ url_for('auth.login') }}?role=student" class="btn btn-primary w-100 rounded-pill mt-4 py-2">
+                                Access Student Portal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Portal -->
+                <div class="col-md-4">
+                    <div class="card portal-card border-0 shadow-sm h-100 p-3">
+                        <div class="card-body text-center d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-success bg-opacity-10 text-success rounded-4 p-4 mx-auto mb-4 d-inline-flex">
+                                    <i class="fas fa-chalkboard-user fa-3x"></i>
+                                </div>
+                                <h4 class="fw-bold mb-3">Teacher Portal</h4>
+                                <p class="text-muted small px-3">Mark attendance, post announcements, issue assignments, and input marks details.</p>
+                            </div>
+                            <a href="{{ url_for('auth.login') }}?role=teacher" class="btn btn-success w-100 rounded-pill mt-4 py-2">
+                                Access Teacher Portal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Portal -->
+                <div class="col-md-4">
+                    <div class="card portal-card border-0 shadow-sm h-100 p-3">
+                        <div class="card-body text-center d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-warning bg-opacity-10 text-warning rounded-4 p-4 mx-auto mb-4 d-inline-flex">
+                                    <i class="fas fa-users-cog fa-3x"></i>
+                                </div>
+                                <h4 class="fw-bold mb-3">Admin Console</h4>
+                                <p class="text-muted small px-3">Manage user databases, adjust system variables, configure schedules, and view audit logs.</p>
+                            </div>
+                            <a href="{{ url_for('auth.login') }}?role=admin" class="btn btn-danger w-100 rounded-pill mt-4 py-2" style="background-color: var(--color-danger) !important;">
+                                Access Admin Console
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- University Announcements section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold text-uppercase mb-2" style="font-size: 0.75rem;">Latest News</span>
+                <h2 class="fw-bold">Public Notice Board</h2>
+                <p class="text-muted">Important dates, alerts, and achievements from around the campus.</p>
+            </div>
+            
+            <div class="row g-4">
+                {% for ann in announcements %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-2">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge bg-info bg-opacity-10 text-info px-2.5 py-1.5 rounded-pill text-capitalize fw-bold">{{ ann['target_role'] }}</span>
+                                <small class="text-muted"><i class="far fa-clock me-1"></i>{{ ann['date'].split(' ')[0] if ann['date'] else '' }}</small>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">{{ ann['title'] }}</h5>
+                            <p class="text-muted small mb-0">{{ ann['content'] }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-envelope-open-text fa-3x text-muted mb-3 opacity-30"></i>
+                    <p class="text-muted">No announcements posted currently.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Area -->
+    <footer class="py-4 border-top border-light border-opacity-10 mt-5 bg-light bg-opacity-5">
+        <div class="container text-center text-muted small">
+            <p class="mb-1 fw-bold text-main">{{ website_name }} Native ERP Platform</p>
+            <p class="mb-0">© 2026 University ERP System. All Rights Reserved. Built with Flask, sqlite3 and CSS Grid.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Light / Dark mode switcher logic for public landing page
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+        function updateToggleIcon(theme) {
+            if (themeToggleIcon) {
+                if (theme === 'dark') {
+                    themeToggleIcon.className = 'fas fa-sun text-warning fs-5';
+                } else {
+                    themeToggleIcon.className = 'fas fa-moon fs-5';
+                }
+            }
+        }
+
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+        updateToggleIcon(currentTheme);
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', function() {
+                const activeTheme = document.documentElement.getAttribute('data-bs-theme');
+                const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateToggleIcon(newTheme);
+            });
+        }
+    </script>
+</body>
+</html>

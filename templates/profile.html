@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h3 class="fw-bold text-dark"><i class="fas fa-user-circle me-2" style="color: var(--accent-primary);"></i>My Profile</h3>
+        <p class="text-secondary mb-0">View your academic details and update your contact information.</p>
+    </div>
+</div>
+
+<div class="row">
+
+    <!-- Academic Info (Read-Only) -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header text-white py-3 border-bottom-0 rounded-top" style="background-color: var(--sidebar-bg);">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-user-circle me-2"></i>Account Details</h5>
+            </div>
+            <div class="card-body text-center pt-4">
+                <div class="mb-4">
+                    {% if user['profile_photo'] %}
+                        <img src="{{ url_for('static', filename=user['profile_photo']) }}" class="rounded-circle shadow-sm border border-3 border-white mt-2 mb-3" style="width: 100px; height: 100px; object-fit: cover;" alt="Profile Avatar">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ user['name'] or user['username'] }}&size=100&background=1a365d&color=fff&bold=true" class="rounded-circle shadow-sm border border-3 border-white mt-2 mb-3" alt="Profile Avatar">
+                    {% endif %}
+                    <h4 class="mb-1 fw-bold text-dark">{{ user['name'] or user['username'] }}</h4>
+                    <span class="badge bg-secondary mb-3 px-3 py-2 fs-6 rounded-pill text-white">{{ user['reg'] if session['role'] == 'student' else user['username'] }}</span>
+                </div>
+                
+                <ul class="list-group list-group-flush text-start mt-3">
+                    {% if session['role'] == 'student' %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3">
+                        <span class="text-secondary fw-bold small text-uppercase">Branch</span>
+                        <span class="text-dark fw-bold">{{ user['branch'] }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3">
+                        <span class="text-secondary fw-bold small text-uppercase">Semester</span>
+                        <span class="text-dark fw-bold">{{ user['semester'] }}</span>
+                    </li>
+                    {% elif session['role'] == 'teacher' %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3">
+                        <span class="text-secondary fw-bold small text-uppercase">Department</span>
+                        <span class="text-dark fw-bold">{{ user['department'] or 'Academic' }}</span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3">
+                        <span class="text-secondary fw-bold small text-uppercase">Role</span>
+                        <span class="text-dark fw-bold text-capitalize">{{ session['role'] }}</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        
+        {% if session['role'] == 'student' %}
+        <!-- Academic Results (Scores) -->
+        <div class="card shadow-sm border-0 mt-4 rounded-3">
+            <div class="card-header bg-white border-bottom py-3 rounded-top">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-poll-h me-2" style="color: var(--accent-primary);"></i>Semester Marks</h5>
+            </div>
+            <div class="card-body p-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-light text-center">
+                            <small class="text-muted d-block text-truncate" title="{{ subjects.m1 }}">{{ subjects.m1[:12] }}...</small>
+                            <span class="fw-bold fs-5" style="color: var(--accent-primary);">{{ user['m1'] }}</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-light text-center">
+                            <small class="text-muted d-block text-truncate" title="{{ subjects.m2 }}">{{ subjects.m2[:12] }}...</small>
+                            <span class="fw-bold fs-5" style="color: var(--accent-primary);">{{ user['m2'] }}</span>
+                        </div>
+                    </div>
+                    <!-- ... Other marks ... -->
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Contact Info (Editable) -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm border-0 h-100 rounded-3">
+            <div class="card-header bg-white border-bottom py-3 rounded-top">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-address-card me-2" style="color: var(--accent-primary);"></i>Edit Profile</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('dashboard.profile') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Full Display Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-secondary"></i></span>
+                                <input type="text" name="name" class="form-control border-start-0 ps-0 text-dark bg-light" value="{{ user['name'] or '' }}" {{'disabled' if session['role'] == 'student' else ''}} placeholder="Enter Name">
+                            </div>
+                            {% if session['role'] == 'student' %}<small class="text-muted">Student name is managed by administration.</small>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Profile Photo</label>
+                            <input type="file" name="profile_photo" class="form-control text-dark bg-light" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-secondary"></i></span>
+                                <input type="email" name="email" class="form-control border-start-0 ps-0 text-dark bg-light" value="{{ user['email'] if user['email'] else '' }}" placeholder="email@example.com">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-phone text-secondary"></i></span>
+                                <input type="text" name="phone" class="form-control border-start-0 ps-0 text-dark bg-light" value="{{ user['phone'] if user['phone'] else '' }}" placeholder="+91 xxxxx xxxxx">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Residential Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 align-items-start pt-3"><i class="fas fa-home text-secondary"></i></span>
+                            <textarea name="address" class="form-control border-start-0 ps-0 text-dark bg-light" rows="4" placeholder="Enter your full residential address...">{{ user['address'] if user['address'] else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end border-top pt-4 mt-2">
+                        <button type="reset" class="btn btn-light border shadow-sm me-3 text-secondary fw-bold px-4">Discard</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm"><i class="fas fa-save me-2"></i>Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .input-group .form-control:focus {
+        background-color: var(--bg-surface-solid) !important;
+        box-shadow: none;
+        border-color: var(--accent-primary);
+    }
+    .input-group-text {
+        transition: all 0.2s;
+    }
+    .input-group:focus-within .input-group-text {
+        background-color: var(--bg-surface-solid);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary) !important;
+    }
+    .input-group:focus-within .form-control {
+        border-top: 1px solid var(--accent-primary);
+        border-bottom: 1px solid var(--accent-primary);
+        border-right: 1px solid var(--accent-primary);
+    }
+</style>
+{% endblock %}

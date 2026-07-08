@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Scan QR Attendance | UMS{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4 mt-2">
+    <div class="col-12">
+        <h3 class="fw-bold text-dark"><i class="fas fa-camera me-2 text-primary"></i> Scan QR Attendance</h3>
+        <p class="text-secondary mb-0">Use your mobile camera to scan the class QR code, or use our simulator below to test the scan flow.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <!-- Live Active Sessions (Mock Scanner helper) -->
+        <div class="glass-card p-4 shadow-sm mb-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fas fa-dot-circle text-success me-2"></i>Active Class QR Codes</h5>
+            
+            {% if active_sessions %}
+                <div class="list-group">
+                    {% for sess in active_sessions %}
+                    <div class="list-group-item p-3 border rounded-3 mb-2 bg-light d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+                        <div class="mb-2 mb-sm-0">
+                            <h6 class="fw-bold text-dark mb-1">{{ sess['subject'] }}</h6>
+                            <small class="text-muted d-block">Faculty: {{ sess['teacher_name'] or sess['teacher_id'] }}</small>
+                            <small class="badge bg-primary bg-opacity-10 text-primary mt-1">{{ sess['branch'] }} • Sem {{ sess['semester'] }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <!-- Enter Token Button -->
+                            <a href="{{ url_for('attendance.scan_attendance_confirm', session_id=sess['session_id']) }}" class="btn btn-sm btn-outline-primary fw-bold px-3 py-2 rounded-pill">
+                                <i class="fas fa-key me-1"></i> Enter Token
+                            </a>
+                            <!-- Mock Scan Button -->
+                            <button type="button" class="btn btn-sm btn-purple text-white fw-bold px-3 py-2 rounded-pill border-0" 
+                                    style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);"
+                                    onclick="simulateQrScan('{{ sess['session_id'] }}', '{{ sess['subject'] }}', '{{ sess['branch'] }}', {{ sess['semester'] }}, '{{ sess['teacher_id'] }}', '{{ sess['start_time'] }}')">
+                                <i class="fas fa-qrcode me-1"></i> Simulate QR Scan
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-secondary py-3 text-center border-0 rounded-3 mb-0" role="alert">
+                    <i class="fas fa-info-circle me-1"></i> No active attendance QR sessions found for your Branch and Semester today.
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Direct Token Check-in Card -->
+        <div class="glass-card p-4 shadow-sm mb-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fas fa-key text-purple me-2"></i>Direct Token Check-in</h5>
+            <form action="{{ url_for('attendance.submit_qr_attendance') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="input-group">
+                    <input type="text" name="token" class="form-control rounded-start-pill text-center fw-bold text-monospace" placeholder="Enter 6-Digit Class Token" maxlength="6" required style="letter-spacing: 2px;">
+                    <button type="submit" class="btn btn-primary rounded-end-pill px-4 fw-bold" style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%); border: 0;">Check-in</button>
+                </div>
+                <div class="form-text text-muted text-center mt-2 small" style="font-size: 0.72rem;">Submit the 6-digit classroom code without scanning.</div>
+            </form>
+        </div>
+        
+        <!-- Interactive Mock Scanner Console -->
+        <div class="glass-card p-4 shadow-sm text-center">
+            <h6 class="fw-bold mb-3 text-dark"><i class="fas fa-camera me-1 text-muted"></i>Device QR Scanner Console</h6>
+            
+            <!-- Video scanner mimic container -->
+            <div class="bg-dark rounded-3 position-relative overflow-hidden mx-auto border" style="width: 100%; max-width: 320px; height: 180px;">
+                <!-- Animated scan overlay line -->
+                <div class="w-100 position-absolute bg-success opacity-75" style="height: 3px; top: 0; id: scanLine; animation: scanLine 2s linear infinite;"></div>
+                
+                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white-50">
+                    <i class="fas fa-qrcode fa-3x mb-2 text-success opacity-50"></i>
+                    <small id="scannerStatus" style="font-size: 0.75rem;">Mimic Camera Scanner Active</small>
+                </div>
+            </div>
+            
+            <div id="decodedPayloadCard" class="mt-3 p-3 bg-light border rounded-3 text-start d-none">
+                <small class="text-muted fw-bold d-block mb-1 text-uppercase" style="font-size: 0.65rem;">Decoded QR JSON Data</small>
+                <pre class="bg-dark text-success p-2 rounded-2 small mb-2 text-monospace" id="decodedPayload" style="white-space: pre-wrap; font-size: 0.72rem;"></pre>
+                <div class="text-center">
+                    <span class="text-success small fw-bold"><i class="fas fa-spinner fa-spin me-1"></i> Redirecting to confirmation page...</span>
+                </div>
+            </div>
+            
+            <p class="text-secondary small mt-3 mb-0">The simulator decodes the secure JSON payload and automatically opens the attendance confirmation page.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes scanLine {
+        0% { top: 0; }
+        50% { top: 100%; }
+        100% { top: 0; }
+    }
+</style>
+
+<script>
+    function simulateQrScan(sessionId, subject, branch, semester, teacher, createdAt) {
+        // Construct the exact QR data structure required by Section 4
+        const qrData = {
+            "session_id": sessionId,
+            "subject": subject,
+            "branch": branch,
+            "semester": semester,
+            "teacher": teacher,
+            "created_at": createdAt
+        };
+        
+        // Show scanning state in the mimic camera console
+        const statusEl = document.getElementById("scannerStatus");
+        statusEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Decoding QR Payload...`;
+        
+        setTimeout(() => {
+            // Show decoded JSON
+            const payloadCard = document.getElementById("decodedPayloadCard");
+            const payloadEl = document.getElementById("decodedPayload");
+            payloadEl.innerText = JSON.stringify(qrData, null, 4);
+            payloadCard.classList.remove("d-none");
+            statusEl.innerHTML = `<span class="text-success"><i class="fas fa-check-circle"></i> Decoded Successfully!</span>`;
+            
+            // Redirect to attendance confirm page after 1.5s
+            setTimeout(() => {
+                window.location.href = `/attendance/scan/` + sessionId;
+            }, 1500);
+        }, 1000);
+    }
+</script>
+{% endblock %}

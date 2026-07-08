@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Submissions: {{ assignment['title'] }}{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-3" style="background: linear-gradient(135deg, var(--sidebar-bg), var(--sidebar-hover));">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center rounded">
+                <div>
+                    <h3 class="fw-bold text-white mb-1"><i class="fas fa-file-signature text-warning me-2"></i> {{ assignment['title'] }}</h3>
+                    <p class="text-white-50 mb-0 fw-bold">
+                        <span class="badge bg-white text-dark me-2">{{ subjects.get(assignment['subject'], assignment['subject']) }}</span>
+                        <i class="fas fa-hourglass-end me-1"></i> Due: {{ assignment['deadline'] }}
+                    </p>
+                </div>
+                <div class="text-end">
+                    <a href="{{ url_for('assignments.assignments_page') }}" class="btn btn-light fw-bold shadow-sm">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Assignments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-inbox me-2" style="color: var(--accent-primary);"></i> Student Submissions</h6>
+                <span class="badge bg-danger rounded-pill ms-2 shadow-sm fs-6">{{ submissions|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th class="ps-4">Student Reg</th>
+                                <th>Name & Profile</th>
+                                <th>Submitted At</th>
+                                <th>Status</th>
+                                <th class="pe-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in submissions %}
+                            <tr>
+                                <td class="align-middle fw-bold text-dark ps-4">{{ sub['student_reg'] }}</td>
+                                <td class="align-middle">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle text-white d-flex justify-content-center align-items-center me-3 shadow-sm" style="width: 36px; height: 36px; font-size: 14px; background-color: var(--sidebar-bg);">
+                                            {{ sub['name'][0] }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ sub['name'] }}</div>
+                                            <small class="text-secondary fw-bold">{{ sub['branch'] }} - S{{ sub['semester'] }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle text-secondary small fw-bold"><i class="fas fa-clock text-muted me-1"></i> {{ sub['submitted_at'] }}</td>
+                                <td class="align-middle">
+                                    {% if sub['submitted_at'] > assignment['deadline'] %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 py-1 rounded-pill shadow-sm"><i class="fas fa-exclamation-triangle me-1"></i> Late</span>
+                                    {% else %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-1 rounded-pill shadow-sm"><i class="fas fa-check-circle me-1"></i> On Time</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle pe-4 text-center">
+                                    <a href="{{ sub['file_path'] }}" target="_blank" class="btn btn-sm btn-light border text-dark fw-bold rounded-pill px-3 shadow-sm">
+                                        <i class="fas fa-download me-1" style="color: var(--accent-primary);"></i> Download File
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-file-excel fa-3x mb-3 opacity-25 text-danger"></i>
+                                        <h5 class="fw-bold text-dark">No Submissions Yet</h5>
+                                        <p class="mb-0 small">Students haven't submitted their coursework for this assignment.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-top text-center py-3">
+                <a href="#" class="btn btn-sm text-decoration-none fw-bold" style="color: var(--accent-primary);" onclick="alert('Download All as ZIP feature coming soon!')"><i class="fas fa-archive me-1"></i> Download All as ZIP</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

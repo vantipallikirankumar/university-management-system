@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-dark"><i class="fas fa-calendar-alt me-2" style="color: var(--accent-primary);"></i> Class Timetable</h3>
+        <p class="text-secondary mb-0">View or manage the weekly class schedule.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        {% if session['role'] == 'admin' %}
+        <button type="button" class="btn btn-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addTimetableModal">
+            <i class="fas fa-plus-circle me-1"></i> Add Timetable Slot
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 rounded-3">
+    <div class="card-header bg-white border-bottom py-3">
+        <form action="{{ url_for('dashboard.timetable') }}" method="GET" class="row align-items-center g-2">
+            <div class="col-auto">
+                <span class="fw-bold text-dark small text-uppercase"><i class="fas fa-filter me-1 text-secondary"></i> Filter:</span>
+            </div>
+            <div class="col-auto">
+                <select name="branch" class="form-select form-select-sm bg-light border-0 fw-bold" {% if session['role'] == 'student' %}disabled{% endif %}>
+                    <option value="CSE" {% if branch == 'CSE' %}selected{% endif %}>CSE</option>
+                    <option value="ECE" {% if branch == 'ECE' %}selected{% endif %}>ECE</option>
+                    <option value="ME" {% if branch == 'ME' %}selected{% endif %}>ME</option>
+                    <option value="CE" {% if branch == 'CE' %}selected{% endif %}>CE</option>
+                    <option value="EE" {% if branch == 'EE' %}selected{% endif %}>EE</option>
+                </select>
+                {% if session['role'] == 'student' %}
+                    <input type="hidden" name="branch" value="{{ branch }}">
+                {% endif %}
+            </div>
+            <div class="col-auto">
+                <select name="semester" class="form-select form-select-sm bg-light border-0 fw-bold" {% if session['role'] == 'student' %}disabled{% endif %}>
+                    {% for s in range(1, 9) %}
+                    <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Sem {{ s }}</option>
+                    {% endfor %}
+                </select>
+                {% if session['role'] == 'student' %}
+                    <input type="hidden" name="semester" value="{{ semester }}">
+                {% endif %}
+            </div>
+            <div class="col-auto">
+                {% if session['role'] != 'student' %}
+                <button type="submit" class="btn btn-sm btn-primary fw-bold px-3">Apply</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped text-center align-middle mb-0" style="border-color: #f1f5f9;">
+                <thead class="text-white" style="background-color: var(--sidebar-bg);">
+                    <tr>
+                        <th style="width: 15%; padding: 15px;" class="fw-bold border-0">Time / Day</th>
+                        <th class="border-0" style="width: 17%;">Monday</th>
+                        <th class="border-0" style="width: 17%;">Tuesday</th>
+                        <th class="border-0" style="width: 17%;">Wednesday</th>
+                        <th class="border-0" style="width: 17%;">Thursday</th>
+                        <th class="border-0" style="width: 17%;">Friday</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set time_slots = ['09:00 - 10:00', '10:00 - 11:00', '11:15 - 12:15', '12:15 - 01:15', '02:00 - 03:00', '03:00 - 04:00'] %}
+                    {% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] %}
+                    
+                    {% for slot in time_slots %}
+                    <tr>
+                        <td class="fw-bold bg-light text-secondary border-end-0 border-start-0">{{ slot }}</td>
+                        {% for day in days %}
+                            {% set ns = namespace(found=false, subject='', faculty='', room='', id=None, is_mine=false) %}
+                            {% for record in timetable %}
+                                {% if record['day'] == day and record['time_slot'] == slot %}
+                                    {% set ns.found = true %}
+                                    {% set ns.subject = record['subject'] %}
+                                    {% set ns.faculty = record['faculty'] %}
+                                    {% set ns.room = record['room'] %}
+                                    {% set ns.id = record['id'] %}
+                                    {% if session['role'] == 'teacher' and record['faculty_id'] == session['user_id'] %}
+                                        {% set ns.is_mine = true %}
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if ns.found %}
+                                <td class="p-3 border-end-0 border-start-0 {{ 'bg-primary bg-opacity-10' if ns.is_mine }}">
+                                    <div class="fw-bold text-dark mb-1">{{ ns.subject }}</div>
+                                    <div class="small text-secondary mb-1"><i class="fas fa-user-tie me-1 border-0"></i>{{ ns.faculty }}{{ ' (You)' if ns.is_mine }}</div>
+                                    <div class="mb-2"><span class="badge bg-light text-dark shadow-sm border py-1 rounded-pill px-2"><i class="fas fa-map-marker-alt text-danger me-1"></i>{{ ns.room }}</span></div>
+                                    {% if ns.is_mine %}
+                                        <a href="{{ url_for('attendance.attendance_page', class_id=ns.id) }}" class="btn btn-xs btn-primary py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                            <i class="fas fa-check me-1"></i> Attendance
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            {% else %}
+                                <td class="text-muted small border-end-0 border-start-0 bg-transparent">
+                                    <div class="opacity-50">Free Period</div>
+                                </td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if session['role'] == 'admin' %}
+<div class="modal fade" id="addTimetableModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0 rounded-3">
+            <div class="modal-header text-white" style="background-color: var(--sidebar-bg);">
+                <h5 class="modal-title fw-bold"><i class="fas fa-plus-circle me-2" style="color: var(--accent-primary);"></i>Add Timetable Slot</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('dashboard.add_timetable') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Branch</label>
+                            <select name="branch" class="form-select bg-light" required>
+                                <option value="CSE" {% if branch == 'CSE' %}selected{% endif %}>CSE</option>
+                                <option value="ECE" {% if branch == 'ECE' %}selected{% endif %}>ECE</option>
+                                <option value="ME" {% if branch == 'ME' %}selected{% endif %}>ME</option>
+                                <option value="CE" {% if branch == 'CE' %}selected{% endif %}>CE</option>
+                                <option value="EE" {% if branch == 'EE' %}selected{% endif %}>EE</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Semester</label>
+                            <select name="semester" class="form-select bg-light" required>
+                                {% for s in range(1, 9) %}
+                                <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Semester {{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Day</label>
+                            <select name="day" class="form-select bg-light" required>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Time Slot</label>
+                            <select name="time_slot" class="form-select bg-light" required>
+                                <option value="09:00 - 10:00">09:00 - 10:00</option>
+                                <option value="10:00 - 11:00">10:00 - 11:00</option>
+                                <option value="11:15 - 12:15">11:15 - 12:15</option>
+                                <option value="12:15 - 01:15">12:15 - 01:15</option>
+                                <option value="02:00 - 03:00">02:00 - 03:00</option>
+                                <option value="03:00 - 04:00">03:00 - 04:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Subject</label>
+                        <input type="text" name="subject" class="form-control bg-light" placeholder="e.g. Data Structures" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Faculty Name</label>
+                            <input type="text" name="faculty" class="form-control bg-light" placeholder="Dr. XYZ" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Faculty Username / ID</label>
+                            <input type="text" name="faculty_id" class="form-control bg-light" placeholder="e.g. mehta" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Room No</label>
+                            <input type="text" name="room" class="form-control bg-light" placeholder="e.g. 101A" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Save Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

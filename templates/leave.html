@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% block title %}Leave Applications{% endblock %}
+
+{% block head %}
+<style>
+    .leave-card {
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    .stat-pill {
+        border-radius: 16px;
+        padding: 18px 24px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+    .status-badge {
+        font-size: 0.72rem;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-Pending  { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .status-Approved { background: rgba(16, 185, 129, 0.1); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .status-Rejected { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .leave-type-chip {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: rgba(79, 70, 229, 0.1);
+        color: var(--accent-primary);
+        font-weight: 600;
+        border: 1px solid rgba(79, 70, 229, 0.15);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+    <div>
+        <h3 class="fw-bold text-dark mb-1"><i class="fas fa-calendar-minus me-2 text-primary"></i>
+            {% if role == 'student' %}My Leave Applications{% else %}Manage Leave Requests{% endif %}
+        </h3>
+        <p class="text-secondary mb-0">
+            {% if role == 'student' %}Apply for leave and track your application status.
+            {% else %}Review and manage student leave applications.{% endif %}
+        </p>
+    </div>
+    {% if role == 'student' %}
+    <button class="btn btn-primary fw-bold shadow-sm px-4 rounded-pill" data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
+        <i class="fas fa-plus-circle me-2"></i>Apply for Leave
+    </button>
+    {% endif %}
+</div>
+
+<!-- Stats Row (admin/teacher only) -->
+{% if role in ['admin', 'teacher'] %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-pill bg-warning bg-opacity-10 border border-warning border-opacity-20">
+            <div class="text-warning fs-3 fw-bold">{{ pending_count }}</div>
+            <div class="text-secondary small fw-bold">Pending Requests</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-pill bg-success bg-opacity-10 border border-success border-opacity-20">
+            <div class="text-success fs-3 fw-bold">{{ approved_count }}</div>
+            <div class="text-secondary small fw-bold">Approved</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-pill bg-danger bg-opacity-10 border border-danger border-opacity-20">
+            <div class="text-danger fs-3 fw-bold">{{ rejected_count }}</div>
+            <div class="text-secondary small fw-bold">Rejected</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body py-3 px-4">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-uppercase text-secondary">Filter by Branch</label>
+                <select name="branch" class="form-select bg-light">
+                    <option value="">All Branches</option>
+                    {% for code, name in branches.items() %}
+                    <option value="{{ code }}" {% if branch_filter == code %}selected{% endif %}>{{ code }} – {{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-uppercase text-secondary">Filter by Status</label>
+                <select name="status" class="form-select bg-light">
+                    <option value="">All Statuses</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                    <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary fw-bold w-100">
+                    <i class="fas fa-filter me-1"></i> Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Applications List -->
+<div class="row g-3">
+    {% for app in applications %}
+    <div class="col-12">
+        <div class="card leave-card h-100">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <!-- Left Info -->
+                    <div class="col-lg-7">
+                        {% if role in ['admin', 'teacher'] %}
+                        <div class="fw-bold text-dark mb-1 fs-6">
+                            <i class="fas fa-user-graduate me-2 text-secondary"></i>
+                            {{ app['student_name'] }}
+                            <span class="text-muted fw-normal small ms-2">{{ app['student_reg'] }}</span>
+                            <span class="badge bg-light text-secondary border border-light border-opacity-10 ms-2 small">{{ app['branch'] }} • Sem {{ app['semester'] }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                            <span class="leave-type-chip">{{ app['leave_type'] }}</span>
+                            <span class="status-badge status-{{ app['status'] }}">
+                                {% if app['status'] == 'Pending' %}<i class="fas fa-clock me-1"></i>
+                                {% elif app['status'] == 'Approved' %}<i class="fas fa-check me-1"></i>
+                                {% else %}<i class="fas fa-times me-1"></i>{% endif %}
+                                {{ app['status'] }}
+                            </span>
+                            <span class="text-secondary small fw-bold">
+                                <i class="fas fa-calendar-alt me-1 text-muted"></i>
+                                {{ app['from_date'] }} → {{ app['to_date'] }}
+                                <span class="fw-bold text-dark">({{ app['days'] }} day{% if app['days'] > 1 %}s{% endif %})</span>
+                            </span>
+                        </div>
+                        <p class="text-secondary small mb-0 mt-2">
+                            <i class="fas fa-info-circle me-1 text-muted"></i>
+                            <strong>Reason:</strong> {{ app['reason'] }}
+                        </p>
+                        {% if app['remarks'] %}
+                        <p class="text-muted small mb-0 mt-1">
+                            <i class="fas fa-comment-dots me-1 text-muted"></i>
+                            <strong>Remarks:</strong> {{ app['remarks'] }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Right Actions -->
+                    <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
+                        <div class="text-muted small mb-2 fw-semibold">
+                            Applied: {{ app['applied_at'].split(' ')[0] if app['applied_at'] else '—' }}
+                        </div>
+                        {% if role in ['admin', 'teacher'] and app['status'] == 'Pending' %}
+                        <button class="btn btn-sm btn-success fw-bold me-2 px-3 rounded-pill"
+                            data-bs-toggle="modal" data-bs-target="#actionModal{{ app['id'] }}">
+                            <i class="fas fa-check me-1"></i> Review Request
+                        </button>
+                        {% elif role == 'student' and app['status'] == 'Pending' %}
+                        <form action="{{ url_for('leave.delete_leave', leave_id=app['id']) }}" method="POST"
+                            onsubmit="return confirm('Withdraw this application?')">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger fw-bold px-3 rounded-pill">
+                                <i class="fas fa-trash-alt me-1"></i> Withdraw
+                            </button>
+                        </form>
+                        {% elif app['status'] != 'Pending' %}
+                        <span class="text-muted small">
+                            Reviewed by <strong>{{ app['reviewed_by'] or '—' }}</strong><br>
+                            on {{ app['reviewed_at'].split(' ')[0] if app['reviewed_at'] else '—' }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Modal (Approve/Reject) -->
+    {% if role in ['admin', 'teacher'] and app['status'] == 'Pending' %}
+    <div class="modal fade" id="actionModal{{ app['id'] }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title text-dark fw-bold">
+                        <i class="fas fa-gavel me-2 text-primary"></i>Review Leave Application
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-secondary small mb-3">
+                        Student: <strong>{{ app['student_name'] }}</strong><br>
+                        Duration: <strong>{{ app['from_date'] }} to {{ app['to_date'] }} ({{ app['days'] }} day{% if app['days'] > 1 %}s{% endif %})</strong><br>
+                        Reason: <em>{{ app['reason'] }}</em>
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase text-secondary">Remarks (Optional)</label>
+                        <textarea id="remarks-{{ app['id'] }}" class="form-control bg-light" rows="2"
+                            placeholder="Add a note for the student..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0 gap-2 justify-content-end">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <form action="{{ url_for('leave.leave_action', leave_id=app['id']) }}" method="POST" id="rejectForm{{ app['id'] }}" class="d-inline">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="Rejected">
+                        <input type="hidden" name="remarks" id="rejectRemarks{{ app['id'] }}">
+                        <button type="submit" class="btn btn-danger px-4"
+                            onclick="document.getElementById('rejectRemarks{{ app['id'] }}').value = document.getElementById('remarks-{{ app['id'] }}').value">
+                            <i class="fas fa-times me-1"></i> Reject
+                        </button>
+                    </form>
+                    <form action="{{ url_for('leave.leave_action', leave_id=app['id']) }}" method="POST" class="d-inline">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="Approved">
+                        <input type="hidden" name="remarks" id="approveRemarks{{ app['id'] }}">
+                        <button type="submit" class="btn btn-success px-4"
+                            onclick="document.getElementById('approveRemarks{{ app['id'] }}').value = document.getElementById('remarks-{{ app['id'] }}').value">
+                            <i class="fas fa-check me-1"></i> Approve
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="col-12">
+        <div class="card text-center py-5">
+            <div class="card-body">
+                <i class="fas fa-calendar-check fs-1 text-light mb-3"></i>
+                <p class="fw-bold text-muted mb-0">No leave applications found.</p>
+                {% if role == 'student' %}
+                <p class="text-muted small mt-1">Click "Apply for Leave" to submit a new request.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Apply Leave Modal (Student) -->
+{% if role == 'student' %}
+<div class="modal fade" id="applyLeaveModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="fas fa-paper-plane me-2 text-primary"></i>Apply for Leave
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('leave.apply_leave') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase text-secondary">Leave Type</label>
+                        <select name="leave_type" class="form-select bg-light" required>
+                            <option value="">Select type...</option>
+                            <option value="Medical Leave">🏥 Medical Leave</option>
+                            <option value="Personal Leave">🏠 Personal Leave</option>
+                            <option value="Family Emergency">👨‍👩‍👧 Family Emergency</option>
+                            <option value="Academic Event">🎓 Academic Event</option>
+                            <option value="Sports / Cultural">🏅 Sports / Cultural</option>
+                            <option value="Other">📋 Other</option>
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-uppercase text-secondary">From Date</label>
+                            <input type="date" name="from_date" id="fromDate" class="form-control bg-light text-dark" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-uppercase text-secondary">To Date</label>
+                            <input type="date" name="to_date" id="toDate" class="form-control bg-light text-dark" required>
+                        </div>
+                    </div>
+                    <div id="dayCount" class="alert alert-info py-2 small mb-3 d-none border-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <span id="dayCountText"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase text-secondary">Reason</label>
+                        <textarea name="reason" class="form-control bg-light" rows="3"
+                            placeholder="Briefly explain the reason for your leave..." required maxlength="500"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-paper-plane me-1"></i> Submit Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Calculate day count dynamically
+const fromDate = document.getElementById('fromDate');
+const toDate = document.getElementById('toDate');
+const dayCountDiv = document.getElementById('dayCount');
+const dayCountText = document.getElementById('dayCountText');
+
+function updateDayCount() {
+    if (fromDate && toDate && fromDate.value && toDate.value) {
+        const d1 = new Date(fromDate.value);
+        const d2 = new Date(toDate.value);
+        const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+        if (diff >= 1) {
+            dayCountText.textContent = `This leave covers ${diff} day${diff > 1 ? 's' : ''}.`;
+            dayCountDiv.classList.remove('d-none');
+        } else {
+            dayCountDiv.classList.add('d-none');
+        }
+    }
+}
+
+if (fromDate) fromDate.addEventListener('change', updateDayCount);
+if (toDate) toDate.addEventListener('change', updateDayCount);
+
+// Set min date for leave application
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    if (fromDate) fromDate.min = today;
+    if (toDate) toDate.min = today;
+});
+</script>
+{% endblock %}
+

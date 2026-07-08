@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admit Card - {{ student['name'] }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background: #e2e8f0; padding: 50px 0; }
+        .admit-card { max-width: 900px; margin: auto; background: white; border-radius: 0; border: 2px solid #0f172a; position: relative; }
+        .header-section { border-bottom: 2px solid #0f172a; padding: 30px; display: flex; align-items: center; justify-content: space-between; }
+        .student-info { padding: 30px; border-bottom: 2px solid #0f172a; display: grid; grid-template-columns: 1fr 1fr 150px; gap: 30px; }
+        .photo-box { width: 130px; height: 160px; border: 2px solid #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .schedule-section { padding: 30px; }
+        .instructions { padding: 20px 30px; background: #f8fafc; border-top: 2px solid #0f172a; font-size: 0.85rem; }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 6rem; font-weight: 900; color: rgba(0,0,0,0.03); pointer-events: none; white-space: nowrap; }
+        @media print {
+            body { background: white; padding: 0; }
+            .admit-card { border: 2px solid #000; box-shadow: none; width: 100%; max-width: 100%; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admit-card">
+        <div class="watermark">OFFICIAL ADMIT CARD</div>
+        
+        <div class="header-section">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-university fa-4x me-4" style="color: #0f172a;"></i>
+                <div>
+                    <h2 class="fw-bold mb-0 text-uppercase" style="letter-spacing: 2px;">Campus Connect University</h2>
+                    <p class="mb-0 text-secondary fw-medium">Semester Examination Hall Ticket - 2026</p>
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="badge bg-dark px-3 py-2 fs-6">CONFIDENTIAL</div>
+            </div>
+        </div>
+
+        <div class="student-info">
+            <div>
+                <div class="mb-3">
+                    <label class="text-uppercase small fw-bold text-secondary">Student Full Name</label>
+                    <div class="fw-bold fs-5 text-dark">{{ student['name'] }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-uppercase small fw-bold text-secondary">Registration / Roll No</label>
+                    <div class="fw-bold fs-5 text-dark">{{ student['reg'] }}</div>
+                </div>
+            </div>
+            <div>
+                <div class="mb-3">
+                    <label class="text-uppercase small fw-bold text-secondary">Program & Branch</label>
+                    <div class="fw-bold fs-5 text-dark">B.Tech - {{ student['branch'] }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-uppercase small fw-bold text-secondary">Current Semester</label>
+                    <div class="fw-bold fs-5 text-dark">Semester {{ student['semester'] }}</div>
+                </div>
+            </div>
+            <div class="photo-box">
+                {% if student['profile_photo'] %}
+                    <img src="{{ url_for('static', filename=student['profile_photo']) }}" alt="Photo">
+                {% else %}
+                    <i class="fas fa-user fa-5x opacity-10"></i>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="schedule-section">
+            <h5 class="fw-bold mb-4 border-bottom pb-2">EXAMINATION SCHEDULE</h5>
+            <table class="table table-bordered border-dark align-middle">
+                <thead class="table-dark">
+                    <tr class="text-uppercase small">
+                        <th>Subject Code</th>
+                        <th>Subject Name</th>
+                        <th class="text-center">Date</th>
+                        <th class="text-center">Time Slot</th>
+                        <th class="text-center">Venue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr class="fw-bold small">
+                        <td>{{ schedule['subject'] }}</td>
+                        <td>{{ subjects.get(schedule['subject'], schedule['subject']) }}</td>
+                        <td class="text-center">{{ schedule['exam_date'] }}</td>
+                        <td class="text-center">{{ schedule['start_time'] }} - {{ schedule['end_time'] }}</td>
+                        <td class="text-center">{{ schedule['room'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No scheduled exams found for this student.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="instructions">
+            <h6 class="fw-bold mb-2">Important Instructions for Candidates:</h6>
+            <ol class="ps-3 mb-0">
+                <li>Candidates must reach the exam hall at least 30 minutes before the commencement of the exam.</li>
+                <li>This admit card is mandatory and must be presented along with a valid ID proof.</li>
+                <li>Electronic gadgets, mobile phones, and programmable calculators are strictly prohibited.</li>
+                <li>Malpractice of any kind will lead to immediate disqualification and disciplinary action.</li>
+            </ol>
+        </div>
+
+        <div class="d-flex justify-content-between p-5 mt-4">
+            <div class="text-center">
+                <div style="width: 150px; border-bottom: 2px solid #000; margin-bottom: 5px;"></div>
+                <small class="fw-bold">Student Signature</small>
+            </div>
+            <div class="text-center">
+                <div class="mb-2">
+                    <i class="fas fa-certificate fa-3x text-secondary opacity-25"></i>
+                </div>
+                <small class="fw-bold">Controller of Examinations</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5 no-print">
+        <button onclick="window.print()" class="btn btn-dark btn-lg rounded-pill px-5 shadow">
+            <i class="fas fa-print me-2"></i> Print Hall Ticket
+        </button>
+        <a href="{{ url_for('exam.admit_card_receipt', reg=student['reg']) }}" class="btn btn-success btn-lg rounded-pill px-5 ms-3 shadow-sm">
+            <i class="fas fa-receipt me-2"></i> View Issuance Receipt
+        </a>
+        <a href="{{ url_for('exam.examination', tab='schedules') }}" class="btn btn-outline-dark btn-lg rounded-pill px-5 ms-3 shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i> Back to Portal
+        </a>
+    </div>
+</body>
+</html>

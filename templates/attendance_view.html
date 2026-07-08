@@ -13,7 +13,7 @@
 }
 
 body {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background: white;
     min-height: 100vh;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -427,7 +427,7 @@ body {
 <span class="navbar-brand">📋 Student Attendance</span>
 <div>
 <a href="/attendance" class="btn btn-light btn-sm me-2">⬅️ Back</a>
-<a href="/" class="btn btn-light btn-sm">🚪 Logout</a>
+<a href="{{ url_for('auth.logout') }}" class="btn btn-light btn-sm">🚪 Logout</a>
 </div>
 </nav>
 
@@ -440,17 +440,17 @@ body {
 <div class="info-row">
 <div class="info-item">
 <div class="info-label">👤 Student Name</div>
-<div class="info-value">{{ student[1] }}</div>
+<div class="info-value">{{ student['name'] }}</div>
 </div>
 
 <div class="info-item">
 <div class="info-label">🎓 Registration Number</div>
-<div class="info-value">{{ student[2] }}</div>
+<div class="info-value">{{ student['reg'] }}</div>
 </div>
 
 <div class="info-item">
 <div class="info-label">📘 Semester</div>
-<div class="info-value">{{ student[3] }}</div>
+<div class="info-value">{{ student['semester'] }}</div>
 </div>
 
 <div class="info-item">
@@ -464,17 +464,17 @@ body {
 <!-- Stats Grid -->
 <div class="stats-grid">
 <div class="stat-box">
-<div class="stat-number">{{ attendance|selectattr('3', 'equalto', 'Present')|list|length }}</div>
+<div class="stat-number">{{ attendance|selectattr('status', 'equalto', 'Present')|list|length }}</div>
 <div class="stat-label">Present</div>
 </div>
 
 <div class="stat-box">
-<div class="stat-number">{{ attendance|selectattr('3', 'equalto', 'Absent')|list|length }}</div>
+<div class="stat-number">{{ attendance|selectattr('status', 'equalto', 'Absent')|list|length }}</div>
 <div class="stat-label">Absent</div>
 </div>
 
 <div class="stat-box">
-<div class="stat-number">{{ attendance|selectattr('3', 'equalto', 'Leave')|list|length }}</div>
+<div class="stat-number">{{ attendance|selectattr('status', 'equalto', 'Leave')|list|length }}</div>
 <div class="stat-label">Leave</div>
 </div>
 
@@ -505,11 +505,11 @@ body {
 <tbody>
 {% for att in attendance %}
 <tr>
-<td class="table-date">{{ att[2] }}</td>
+<td class="table-date">{{ att['date'] }}</td>
 <td class="text-center">
-{% if att[3] == "Present" %}
+{% if att['status'] == "Present" %}
 <span class="badge badge-present">✓ Present</span>
-{% elif att[3] == "Absent" %}
+{% elif att['status'] == "Absent" %}
 <span class="badge badge-absent">✗ Absent</span>
 {% else %}
 <span class="badge badge-leave">📋 Leave</span>

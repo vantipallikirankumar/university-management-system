@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Take Test - {{ test.title }}{% endblock %}
+
+{% block head %}
+<style>
+    #timer-container {
+        position: sticky;
+        top: 90px;
+        z-index: 100;
+    }
+    .question-card {
+        transition: transform 0.2s;
+    }
+    .question-card:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-4">
+            <h2 class="fw-bold m-0"><i class="fas fa-edit me-3 text-primary"></i>{{ test.title }}</h2>
+        </div>
+
+        <form id="testForm" action="{{ url_for('online_tests.take_test', test_id=test.id) }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            
+            {% for q in questions %}
+            <div class="card border-0 shadow-sm rounded-4 glass mb-4 question-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">Question {{ loop.index }}</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-2">{{ q.max_marks }} Marks</span>
+                    </div>
+                    <h5 class="fw-bold mb-3">{{ q.question_text }}</h5>
+                    <textarea name="answer_{{ q.id }}" class="form-control rounded-3 p-3" rows="5" placeholder="Type your answer here..." required></textarea>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="text-center mb-5">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 shadow-lg" onclick="return confirm('Are you sure you want to submit your test?')">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Test
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        <div id="timer-container">
+            <div class="card border-0 shadow-sm rounded-4 glass mb-4">
+                <div class="card-body p-4 text-center">
+                    <h6 class="text-secondary text-uppercase fw-bold small mb-3">Time Remaining</h6>
+                    <div id="timer" class="display-4 fw-bold text-primary mb-0">00:00:00</div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 glass">
+                <div class="card-body p-4">
+                    <h6 class="text-secondary text-uppercase fw-bold small mb-3">Test Instructions</h6>
+                    <ul class="small text-muted ps-3">
+                        <li class="mb-2">Answer all questions thoroughly.</li>
+                        <li class="mb-2">The test will automatically submit when the timer hits zero.</li>
+                        <li class="mb-2">Do not refresh the page during the test.</li>
+                        <li class="mb-2">Subjective answers should be concise but complete.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="timer-data" data-duration="{{ test.duration_minutes }}" style="display:none;"></div>
+
+<script>
+    // Simple Timer Logic
+    const durationMins = parseInt(document.getElementById('timer-data').getAttribute('data-duration'));
+    let timeRemaining = durationMins * 60;
+
+    function updateTimer() {
+        const hours = Math.floor(timeRemaining / 3600);
+        const mins = Math.floor((timeRemaining % 3600) / 60);
+        const secs = timeRemaining % 60;
+
+        document.getElementById('timer').textContent = 
+            `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById('testForm').submit();
+        }
+        timeRemaining--;
+    }
+
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+</script>
+{% endblock %}

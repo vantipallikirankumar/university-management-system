@@ -1,512 +1,273 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Advanced Attendance Management</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: linear-gradient(135deg, #0a1929 0%, #132f4c 100%);
-    min-height: 100vh;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #e0f2f1;
-}
-
-.navbar {
-    background: linear-gradient(135deg, #0d47a1 0%, #1a237e 100%) !important;
-    border-bottom: 2px solid #00bcd4;
-    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.2);
-}
-
-.navbar-brand {
-    color: #0ff !important;
-    font-weight: 700;
-    font-size: 1.3rem;
-}
-
-.container-fluid {
-    padding: 20px;
-}
-
-.card {
-    background: linear-gradient(135deg, rgba(13, 71, 161, 0.2), rgba(26, 35, 126, 0.2)) !important;
-    border: 2px solid #00bcd4 !important;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 188, 212, 0.1);
-    margin-bottom: 20px;
-}
-
-.card-header {
-    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
-    border: none !important;
-    border-bottom: 2px solid #00bcd4 !important;
-    padding: 1.5rem !important;
-}
-
-.card-header h5 {
-    color: #00bcd4 !important;
-    margin: 0;
-    font-weight: 700;
-}
-
-.card-body {
-    padding: 2rem;
-}
-
-.form-control, .form-select {
-    background-color: rgba(13, 71, 161, 0.1) !important;
-    border: 2px solid #00bcd4 !important;
-    color: #e0f2f1 !important;
-    border-radius: 8px;
-    padding: 12px 15px;
-}
-
-.form-control:focus, .form-select:focus {
-    background-color: rgba(13, 71, 161, 0.2) !important;
-    border-color: #4dd0e1 !important;
-    box-shadow: 0 0 0 0.3rem rgba(0, 188, 212, 0.2) !important;
-    color: #e0f2f1 !important;
-}
-
-.form-control::placeholder {
-    color: #80deea !important;
-}
-
-.form-label {
-    color: #00bcd4;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-.btn-primary, .btn-success {
-    background: linear-gradient(135deg, #00bcd4, #0d47a1) !important;
-    border: none;
-    padding: 10px 25px;
-    font-weight: 600;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.btn-primary:hover, .btn-success:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 188, 212, 0.4);
-    background: linear-gradient(135deg, #4dd0e1, #1565c0) !important;
-}
-
-.btn-info, .btn-warning {
-    background: #00bcd4 !important;
-    border: none;
-    color: #0a1929 !important;
-    padding: 10px 20px;
-    font-weight: 600;
-    border-radius: 8px;
-}
-
-.btn-info:hover, .btn-warning:hover {
-    background: #4dd0e1 !important;
-}
-
-.btn-light {
-    background: rgba(0, 188, 212, 0.2) !important;
-    color: #00bcd4 !important;
-    border: 2px solid #00bcd4 !important;
-}
-
-.btn-light:hover {
-    background: #00bcd4 !important;
-    color: #0a1929 !important;
-}
-
-.badge-present {
-    background: #4caf50 !important;
-    color: white;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-weight: 600;
-}
-
-.badge-absent {
-    background: #f44336 !important;
-    color: white;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-weight: 600;
-}
-
-.badge-leave {
-    background: #ff9800 !important;
-    color: white;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-weight: 600;
-}
-
-.stat-box {
-    background: linear-gradient(135deg, rgba(13, 71, 161, 0.3), rgba(26, 35, 126, 0.3));
-    border: 2px solid #00bcd4;
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
-    margin-bottom: 15px;
-}
-
-.stat-number {
-    font-size: 2rem;
-    font-weight: 700;
-    color: #00bcd4;
-}
-
-.stat-label {
-    color: #b3e5fc;
-    font-size: 0.9rem;
-    margin-top: 8px;
-}
-
-.table {
-    color: #e0f2f1;
-}
-
-.table-primary {
-    background: linear-gradient(135deg, #0d47a1, #1a237e) !important;
-}
-
-.table-primary th {
-    color: #00bcd4;
-    font-weight: 600;
-    border: none;
-}
-
-.table tbody tr:hover {
-    background-color: rgba(0, 188, 212, 0.1);
-}
-
-.nav-tabs {
-    border-bottom: 2px solid #00bcd4 !important;
-}
-
-.nav-link {
-    color: #b3e5fc !important;
-    font-weight: 600;
-    position: relative;
-}
-
-.nav-link::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 3px;
-    background: #00bcd4;
-    transition: width 0.3s ease;
-}
-
-.nav-link:hover {
-    color: #00bcd4 !important;
-}
-
-.nav-link.active {
-    background: transparent !important;
-    color: #00bcd4 !important;
-}
-
-.nav-link.active::after {
-    width: 100%;
-}
-
-.section-header {
-    color: #00bcd4;
-    font-weight: 700;
-    margin: 20px 0 15px 0;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #00bcd4;
-}
-
-.filters-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-@media (max-width: 768px) {
-    .filters-container {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<nav class="navbar navbar-dark">
-<div class="container-fluid">
-<span class="navbar-brand">📋 Advanced Attendance Management</span>
-<div>
-<a href="/attendance_stats" class="btn btn-info btn-sm me-2">📊 Analytics</a>
-<a href="/admin" class="btn btn-light btn-sm me-2">📊 Admin</a>
-<a href="/" class="btn btn-light btn-sm">🚪 Logout</a>
-</div>
-</div>
-</nav>
-
-<div class="container-fluid mt-4 mb-5">
-
-<!-- Tabs Navigation -->
-<ul class="nav nav-tabs mb-4" role="tablist">
-<li class="nav-item">
-<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#daily-marking" type="button">📅 Daily Marking</button>
-</li>
-<li class="nav-item">
-<button class="nav-link" data-bs-toggle="tab" data-bs-target="#bulk-marking" type="button">⚡ Bulk Marking</button>
-</li>
-<li class="nav-item">
-<button class="nav-link" data-bs-toggle="tab" data-bs-target="#report" type="button">📈 Report</button>
-</li>
-</ul>
-
-<div class="tab-content">
-
-<!-- TAB 1: DAILY MARKING -->
-<div class="tab-pane fade show active" id="daily-marking" role="tabpanel">
-
-<div class="card">
-<div class="card-header">
-<h5>📅 Mark Student Attendance</h5>
-</div>
-<div class="card-body">
-
-<div class="row mb-4">
-<div class="col-md-4">
-<label class="form-label">Select Date</label>
-<input type="date" id="attendanceDate" class="form-control" value="{{ request.args.get('date', '') or today }}">
-</div>
-<div class="col-md-8">
-<label class="form-label">&nbsp;</label>
-<button class="btn btn-info form-control" onclick="loadAttendanceByDate()">Load Attendance</button>
-</div>
+{% extends 'base.html' %}
+{% block title %}Manage Attendance{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h3 class="fw-bold text-dark"><i class="fas fa-user-check me-2" style="color: var(--accent-primary);"></i> Manage
+            Attendance</h3>
+        <p class="text-secondary mb-0">Record and monitor student attendance.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button class="btn btn-light border shadow-sm me-2 text-dark fw-bold" data-bs-toggle="modal"
+            data-bs-target="#bulkAttendanceModal">
+            <i class="fas fa-users me-1" style="color: var(--accent-primary);"></i> Bulk Mark
+        </button>
+        <button class="btn btn-purple border-0 text-white fw-bold shadow-sm me-2 rounded-pill px-4" data-bs-toggle="modal"
+            data-bs-target="#generateQrModal" style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);">
+            <i class="fas fa-qrcode me-1"></i> Generate QR Code
+        </button>
+        <button class="btn btn-primary fw-bold shadow-sm" data-bs-toggle="modal"
+            data-bs-target="#markAttendanceModal">
+            <i class="fas fa-check-circle me-1"></i> Mark Individual
+        </button>
+    </div>
 </div>
 
-<div id="daily-students"></div>
-
-</div>
-</div>
-
-</div>
-
-<!-- TAB 2: BULK MARKING -->
-<div class="tab-pane fade" id="bulk-marking" role="tabpanel">
-
-<div class="card">
-<div class="card-header">
-<h5>⚡ Bulk Mark Attendance</h5>
-</div>
-<div class="card-body">
-
-<form method="post" action="/bulk_attendance">
-
-<div class="section-header">Select Parameters</div>
-
-<div class="filters-container">
-<div>
-<label class="form-label">Date</label>
-<input type="date" name="date" class="form-control" value="{{ (request.args.get('date', '') or today) }}" required>
-</div>
-
-<div>
-<label class="form-label">Branch (Optional)</label>
-<select name="branch" class="form-select">
-<option value="">All Branches</option>
-{% for code, name in branches.items() %}
-<option value="{{ code }}">{{ code }} - {{ name }}</option>
-{% endfor %}
-</select>
-</div>
-
-<div>
-<label class="form-label">Semester (Optional)</label>
-<select name="semester" class="form-select">
-<option value="">All Semesters</option>
-<option value="1">Semester 1</option>
-<option value="2">Semester 2</option>
-<option value="3">Semester 3</option>
-<option value="4">Semester 4</option>
-<option value="5">Semester 5</option>
-<option value="6">Semester 6</option>
-<option value="7">Semester 7</option>
-<option value="8">Semester 8</option>
-</select>
-</div>
-
-<div>
-<label class="form-label">Mark As</label>
-<select name="status" class="form-select" required>
-<option value="Present">Present</option>
-<option value="Absent">Absent</option>
-<option value="Leave">Leave</option>
-</select>
-</div>
-</div>
-
-<div style="margin-top: 20px;">
-<button type="submit" class="btn btn-success btn-lg">
-<i class="fas fa-check-circle"></i> Apply Bulk Attendance
-</button>
+<div class="card shadow-sm border-0 mb-4 rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+        <h6 class="m-0 fw-bold text-dark"><i class="fas fa-list me-2 text-secondary"></i> Attendance Records</h6>
+        <div>
+            <a href="{{ url_for('attendance.attendance_stats') }}"
+                class="btn btn-sm btn-outline-secondary fw-bold me-1"><i class="fas fa-chart-bar me-1"></i> Stats</a>
+            <a href="{{ url_for('attendance.attendance_report') }}" class="btn btn-sm btn-outline-secondary fw-bold"><i
+                    class="fas fa-file-alt me-1"></i> Report</a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary">
+                    <tr>
+                        <th class="ps-4">Reg No</th>
+                        <th>Student Name</th>
+                        <th>Branch</th>
+                        <th>Sem</th>
+                        <th class="text-center pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td class="fw-bold text-dark ps-4">{{ student['reg'] }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle text-white d-flex justify-content-center align-items-center me-3 shadow-sm"
+                                    style="width: 32px; height: 32px; font-size: 14px; background-color: var(--sidebar-bg);">
+                                    {{ student['name'][0] }}
+                                </div>
+                                <span class="fw-bold text-dark">{{ student['name'] }}</span>
+                            </div>
+                        </td>
+                        <td class="text-secondary">{{ student['branch'] }}</td>
+                        <td class="text-secondary">{{ student['semester'] }}</td>
+                        <td class="text-center pe-4">
+                            <a href="{{ url_for('attendance.get_attendance', reg=student['reg']) }}"
+                                class="btn btn-sm btn-light border text-dark me-1" title="View Record">
+                                <i class="fas fa-eye" style="color: var(--accent-primary);"></i>
+                            </a>
+                            <button class="btn btn-sm btn-light border text-success fw-bold" data-bs-toggle="modal"
+                                data-bs-target="#markAttendanceModal"
+                                onclick="document.getElementById('regInput').value='{{ student.reg }}';"
+                                title="Mark Present/Absent">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-user-slash fs-2 mb-3"></i>
+                            <p class="mb-0">No students available.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
-</form>
-
-</div>
-</div>
-
-</div>
-
-<!-- TAB 3: REPORT BY DATE -->
-<div class="tab-pane fade" id="report" role="tabpanel">
-
-<div class="card">
-<div class="card-header">
-<h5>📈 Attendance Report by Date</h5>
-</div>
-<div class="card-body">
-
-<div class="filters-container">
-<div>
-<label class="form-label">Select Date</label>
-<input type="date" id="reportDate" class="form-control" value="{{ (request.args.get('date', '') or today) }}">
-</div>
-
-<div>
-<label class="form-label">Filter by Branch</label>
-<select id="reportBranch" class="form-select">
-<option value="">All Branches</option>
-{% for code, name in branches.items() %}
-<option value="{{ code }}">{{ code }} - {{ name }}</option>
-{% endfor %}
-</select>
-</div>
-
-<div>
-<label class="form-label">Filter by Semester</label>
-<select id="reportSemester" class="form-select">
-<option value="">All Semesters</option>
-<option value="1">Semester 1</option>
-<option value="2">Semester 2</option>
-<option value="3">Semester 3</option>
-<option value="4">Semester 4</option>
-<option value="5">Semester 5</option>
-<option value="6">Semester 6</option>
-<option value="7">Semester 7</option>
-<option value="8">Semester 8</option>
-</select>
-</div>
-
-<div style="align-self: flex-end;">
-<button class="btn btn-info form-control" onclick="loadReport()">📊 Generate Report</button>
-</div>
-</div>
-
-<div id="report-content" style="margin-top: 20px;"></div>
-
-</div>
-</div>
-
-</div>
-
+<!-- Mark Individual Modal -->
+<div class="modal fade" id="markAttendanceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0 rounded-3">
+            <div class="modal-header text-white" style="background-color: var(--sidebar-bg);">
+                <h5 class="modal-title fw-bold"><i class="fas fa-check-circle me-2 text-success"></i>Mark Attendance
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('attendance.add_attendance') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Student Reg No</label>
+                        <input type="text" name="reg" id="regInput" class="form-control bg-light" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Select Class / Session</label>
+                        <select name="class_id" id="classSelect" class="form-select bg-light" onchange="updateSubjectFromClass(this)">
+                            <option value="">General Attendance (Daily)</option>
+                            {% for cls in my_classes %}
+                            <option value="{{ cls.id }}" data-subject="{{ cls.subject }}">
+                                {{ cls.day }} | {{ cls.time_slot }} | {{ cls.subject }} ({{ cls.branch }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <input type="hidden" name="subject" id="subjectHidden">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Date</label>
+                        <input type="date" name="date" class="form-control bg-light"
+                            value="{{ current_date|default('') }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Status</label>
+                        <div class="d-flex gap-3 mt-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" id="statusPresent"
+                                    value="Present" checked>
+                                <label class="form-check-label text-success fw-bold" for="statusPresent">Present</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" id="statusAbsent"
+                                    value="Absent">
+                                <label class="form-check-label text-danger fw-bold" for="statusAbsent">Absent</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="fas fa-save me-1"></i> Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
+<!-- Bulk Mark Modal -->
+<div class="modal fade" id="bulkAttendanceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0 rounded-3">
+            <div class="modal-header text-white" style="background-color: var(--sidebar-bg);">
+                <h5 class="modal-title fw-bold"><i class="fas fa-users me-2" style="color: var(--accent-primary);"></i>Bulk Mark
+                    Attendance</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('attendance.bulk_attendance') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div
+                        class="alert alert-primary bg-opacity-10 text-primary border-primary border-opacity-25 py-2 small mb-4">
+                        <i class="fas fa-info-circle me-1"></i> This will mark all matching students with the selected
+                        status.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Date</label>
+                        <input type="date" name="date" class="form-control bg-light" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Branch
+                                (Optional)</label>
+                            <select name="branch" class="form-select bg-light">
+                                <option value="">All Branches</option>
+                                {% for code, name in branches.items() %}
+                                <option value="{{ code }}">{{ code }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Semester
+                                (Optional)</label>
+                            <select name="semester" class="form-select bg-light">
+                                <option value="">All Semesters</option>
+                                {% for s in range(1, 9) %}
+                                <option value="{{ s }}">Sem {{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Status for All
+                            Selected</label>
+                        <select name="status" class="form-select text-success fw-bold bg-light">
+                            <option value="Present" class="text-success">Present (Default)</option>
+                            <option value="Absent" class="text-danger">Absent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Execute Bulk Mark</button>
+                </div>
+<!-- Generate QR Modal -->
+<div class="modal fade" id="generateQrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-qrcode me-2 text-primary"></i>Generate Session QR Code</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label text-secondary fw-bold small text-uppercase">Select Class / Session</label>
+                    <select id="qrClassSelect" class="form-select bg-light fw-bold text-dark">
+                        {% for cls in my_classes %}
+                        <option value="{{ cls.id }}">
+                            {{ cls.day }} | {{ cls.time_slot }} | {{ cls.subject }} ({{ cls.branch }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="small text-muted mt-2">Generating the QR session will activate a 5-minute window for students to check in.</div>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="redirectToQr()"><i class="fas fa-magic me-1"></i> Generate QR</button>
+            </div>
+        </div>
+    </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</div>
 
 <script>
-const today = new Date().toISOString().split('T')[0];
+    function redirectToQr() {
+        const select = document.getElementById('qrClassSelect');
+        const classId = select.value;
+        if (classId) {
+            window.location.href = "/generate_qr_session/" + classId;
+        }
+    }
 
-function loadAttendanceByDate() {
-    const date = document.getElementById('attendanceDate').value;
-    const branch = document.querySelector('select[name="branch"]') ? document.querySelector('select[name="branch"]').value : '';
-    const semester = document.querySelector('select[name="semester"]') ? document.querySelector('select[name="semester"]').value : '';
-    if (!date) { alert('Please select a date'); return; }
-    const url = `/attendance_by_date?date=${date}${branch?`&branch=${branch}`:''}${semester?`&semester=${semester}`:''}`;
-    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-        .then(r => r.text())
-        .then(html => { document.getElementById('daily-students').innerHTML = html; })
-        .catch(e => { alert('Error loading attendance: ' + e); });
-}
+    function updateSubjectFromClass(select) {
+        const option = select.options[select.selectedIndex];
+        const subject = option.getAttribute('data-subject');
+        document.getElementById('subjectHidden').value = subject || '';
+        
+        const bulkSubject = document.getElementById('bulkSubjectHidden');
+        if (bulkSubject) {
+            bulkSubject.value = subject || '';
+        }
+    }
 
-function loadReport() {
-    const date = document.getElementById('reportDate').value;
-    const branch = document.getElementById('reportBranch').value;
-    const semester = document.getElementById('reportSemester').value;
-    
-    let url = `/attendance_report?date=${date}`;
-    if (branch) url += `&branch=${branch}`;
-    if (semester) url += `&semester=${semester}`;
-    
-    window.location.href = url;
-}
+    document.addEventListener("DOMContentLoaded", function () {
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        const today = new Date().toISOString().split('T')[0];
+        dateInputs.forEach(input => {
+            if (!input.value) input.value = today;
+        });
 
-// Init date inputs with today's date
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('attendanceDate').value = today;
-    document.getElementById('reportDate').value = today;
-});
-
-// Set attendance for a single student (called from daily fragment)
-function setStatus(reg, date, status) {
-    const form = new FormData();
-    form.append('reg', reg);
-    form.append('date', date);
-    form.append('status', status);
-    fetch('/edit_attendance', { method: 'POST', body: form })
-        .then(r => { if (!r.ok) throw new Error('Failed to set status'); return r.text(); })
-        .then(() => loadAttendanceByDate())
-        .catch(e => alert('Error: ' + e));
-}
-
-// Delete attendance record for a student on a date
-function deleteRecord(reg, date) {
-    if (!confirm('Delete attendance record for ' + reg + ' on ' + date + '?')) return;
-    const form = new FormData();
-    form.append('reg', reg);
-    form.append('date', date);
-    fetch('/delete_attendance', { method: 'POST', body: form })
-        .then(r => { if (!r.ok) throw new Error('Failed to delete'); return r.text(); })
-        .then(() => loadAttendanceByDate())
-        .catch(e => alert('Error: ' + e));
-}
-
-// Quick mark functions (if on report page)
-function quickMark(reg, status) {
-    const date = document.getElementById('reportDate')?.value || today;
-    fetch('/add_attendance', {
-        method: 'POST',
-        body: new FormData(Object.assign(document.createElement('form'), {
-            innerHTML: `
-                <input name="reg" value="${reg}">
-                <input name="date" value="${date}">
-                <input name="status" value="${status}">
-            `
-        }))
-    }).then(() => window.location.reload()).catch(e => alert('Error: ' + e));
-}
-
-function exportCSV() {
-    const date = document.getElementById('reportDate')?.value;
-    const branch = document.getElementById('reportBranch')?.value;
-    let url = '/export_attendance';
-    if (date) url += `?date=${date}`;
-    if (branch) url += (date ? '&' : '?') + `branch=${branch}`;
-    window.location.href = url;
-}
+        // Pre-select class if class_id is in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const classId = urlParams.get('class_id');
+        if (classId) {
+            const classSelect = document.getElementById('classSelect');
+            if (classSelect) {
+                classSelect.value = classId;
+                updateSubjectFromClass(classSelect);
+            }
+        }
+    });
 </script>
-
-</body>
-</html>
+{% endblock %}

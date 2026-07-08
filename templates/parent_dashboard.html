@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% block title %}Parent Portal | UMS{% endblock %}
+
+{% block head %}
+<style>
+    .risk-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+    .metric-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+    .payment-modal-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Banner Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="glass-card p-5 position-relative overflow-hidden shadow-sm" style="background: linear-gradient(135deg, var(--bg-surface), rgba(139, 92, 246, 0.05));">
+            <div class="position-absolute top-0 end-0 p-4 opacity-10 d-none d-lg-block">
+                <i class="fas fa-shield-heart fa-10x text-primary"></i>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold text-uppercase mb-3" style="font-size: 0.75rem;">Parent Portal</span>
+                    <h1 class="display-6 fw-black mb-2">Welcome back, Parent of <span class="text-gradient">{{ student['name'] }}</span></h1>
+                    <p class="text-secondary mb-0">Monitor academic performance, attendance, fee logs, and exam schedules in real-time.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <span class="d-inline-block text-secondary small me-2"><i class="fas fa-user-shield text-success me-1"></i>Secure Link: Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Academic Health & Risk Assessment Alert Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-{{ risk_color }} bg-opacity-10 border-start border-{{ risk_color }} border-4 rounded-3 p-4 shadow-sm">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="d-flex align-items-center">
+                    <i class="fas {% if risk_level == 'Low' %}fa-circle-check text-success{% else %}fa-circle-exclamation text-{{ risk_color }}{% endif %} fs-2 me-3"></i>
+                    <div>
+                        <h5 class="fw-bold mb-1 text-dark">Academic Health Status: <span class="text-{{ risk_color }}">{{ risk_level }} Risk</span></h5>
+                        <p class="mb-0 text-secondary small">{{ risk_notes }}</p>
+                    </div>
+                </div>
+                <div>
+                    {% if risk_level != 'Low' %}
+                        <a href="#ai-advisor" class="btn btn-{{ risk_color }} btn-sm fw-bold px-3 rounded-pill shadow-sm"><i class="fas fa-brain me-1"></i>View Action Plan</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Overview KPI Counters -->
+<div class="row g-3 mb-4">
+    <!-- Attendance card -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 border-start border-info border-4 metric-card h-100 shadow-sm">
+            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Attendance</small>
+            <h3 class="fw-bold mb-1 mt-1 text-info">{{ attendance_summary.percentage }}%</h3>
+            <small class="text-muted d-block" style="font-size: 0.72rem;">{{ attendance_summary.present }} of {{ attendance_summary.total }} classes</small>
+        </div>
+    </div>
+    
+    <!-- CGPA card -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 border-start border-success border-4 metric-card h-100 shadow-sm">
+            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Academic Score</small>
+            <h3 class="fw-bold mb-1 mt-1 text-success">{{ "%.2f"|format((student['avg'] or 0.0) / 10.0) }} CGPA</h3>
+            <small class="text-muted d-block" style="font-size: 0.72rem;">Grade Outcome: {{ student['grade'] }}</small>
+        </div>
+    </div>
+    
+    <!-- Outstanding Fees card -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 border-start border-warning border-4 metric-card h-100 shadow-sm">
+            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Outstanding Dues</small>
+            <h3 class="fw-bold mb-1 mt-1 text-warning">₹{{ "{:,.2f}".format(fee_due) }}</h3>
+            {% if fee_due > 0 %}
+                <button class="btn btn-warning btn-sm fw-bold px-3 py-1 rounded-pill mt-1" style="font-size: 0.7rem;" data-bs-toggle="modal" data-bs-target="#paymentModal"><i class="fas fa-credit-card me-1"></i>Pay Now</button>
+            {% else %}
+                <small class="text-success d-block fw-bold" style="font-size: 0.72rem;"><i class="fas fa-check-circle me-1"></i>All Fees Paid</small>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Student Info details -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 border-start border-primary border-4 metric-card h-100 shadow-sm">
+            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Student Metadata</small>
+            <h5 class="fw-bold text-dark mb-1 mt-1 text-truncate">{{ student['name'] }}</h5>
+            <small class="text-muted d-block" style="font-size: 0.72rem;">ID: {{ student['reg'] }} &bull; Branch: {{ student['branch'] }} &bull; Sem {{ student['semester'] }}</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Performance & Transactions -->
+    <div class="col-lg-8">
+        <!-- Subject Performance Chart -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-chart-bar text-primary me-2"></i>Subject Performance Analysis</h5>
+        <div class="glass-card p-4 mb-4">
+            <div style="height: 280px; position: relative;">
+                <canvas id="studentPerformanceChart" 
+                        data-labels="{{ subjects.m1 if subjects else 'Subject 1' }},{{ subjects.m2 if subjects else 'Subject 2' }},{{ subjects.m3 if subjects else 'Subject 3' }},{{ subjects.m4 if subjects else 'Subject 4' }},{{ subjects.m5 if subjects else 'Subject 5' }},Practical"
+                        data-marks="{{ student['m1'] or 0 }},{{ student['m2'] or 0 }},{{ student['m3'] or 0 }},{{ student['m4'] or 0 }},{{ student['m5'] or 0 }},{{ student['practical_marks'] or 0 }}"></canvas>
+            </div>
+        </div>
+
+        <!-- Attendance Logs -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-calendar-check text-info me-2"></i>Recent Attendance Logs</h5>
+        <div class="glass-card mb-4 overflow-hidden shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject / Class ID</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if attendance %}
+                            {% for att in attendance[:6] %}
+                            <tr>
+                                <td><span class="fw-bold">{{ att['date'] }}</span></td>
+                                <td>{{ att['subject'] or 'General Session' }} (Class ID: {{ att['class_id'] or 'N/A' }})</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if att['status'].lower() == 'present' else 'danger' }} px-3 py-1.5 rounded-pill fw-bold">
+                                        {{ att['status'] }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="text-secondary py-4">No attendance records found for this student.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Fee Payments Log -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-file-invoice-dollar text-warning me-2"></i>Fee Payment Transactions</h5>
+        <div class="glass-card mb-4 overflow-hidden shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Fee Type</th>
+                            <th>Amount</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if payments %}
+                            {% for payment in payments %}
+                            <tr>
+                                <td><code class="text-primary fw-bold">{{ payment['transaction_id'] }}</code></td>
+                                <td><span class="small fw-bold text-dark">{{ payment['fee_type'] }}</span></td>
+                                <td><span class="fw-bold">₹{{ "{:,.2f}".format(payment['amount']) }}</span></td>
+                                <td><span class="small text-muted">{{ payment['payment_date'] }}</span></td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 px-3 py-1 rounded-pill">
+                                        {{ payment['status'] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('fees.view_receipt', transaction_id=payment['transaction_id']) }}" class="btn btn-sm btn-light border px-3 rounded-pill fw-bold" target="_blank">
+                                        <i class="fas fa-download me-1 text-primary"></i> Receipt
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-secondary py-4">No transaction history found.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Risk action plan, Upcoming exams, Announcements -->
+    <div class="col-lg-4">
+        <!-- AI Advisor Intervention & Suggestion Center -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center" id="ai-advisor"><i class="fas fa-brain text-purple me-2 text-gradient"></i>AI Study Recommendation</h5>
+        <div class="glass-card p-4 mb-4" style="border-top: 4px solid var(--accent-primary);">
+            <div class="d-flex align-items-start mb-3">
+                <i class="fas fa-robot text-primary fs-3 me-3 mt-1"></i>
+                <div>
+                    <h6 class="fw-bold mb-1 text-dark">Academic Advisor Action Plan</h6>
+                    <span class="badge bg-light text-secondary border rounded">Heuristic Recommendations</span>
+                </div>
+            </div>
+            
+            <div class="bg-light p-3 rounded-3 mb-3 border">
+                <p class="small text-dark mb-0 fw-bold">Current Diagnostic Summary:</p>
+                <p class="small text-muted mb-0">
+                    {% if risk_level == 'High' %}
+                        Critical Intervention: Attendance is critically low and average marks are currently failing. Urgently schedule a consultation with course coordinators.
+                    {% elif risk_level == 'Medium (Attendance)' %}
+                        Attention: Student attendance rate has fallen below the 75% requirement. Ensure participation in the upcoming week's classes to avoid exam debarment.
+                    {% elif risk_level == 'Medium (Academic)' %}
+                        Recommendation: Core subject average is under 50%. Focus on course assignments and refer to study materials uploaded in portal.
+                    {% else %}
+                        Student shows strong academic performance and keeps attendance rate above the required limits. Recommend continuing existing routine.
+                    {% endif %}
+                </p>
+            </div>
+            
+            <ul class="list-unstyled mb-0 text-secondary small lh-lg">
+                <li><i class="fas fa-circle-check text-success me-2"></i>Verify submitted assignments weekly.</li>
+                <li><i class="fas fa-circle-check text-success me-2"></i>Compare results with timetabled classes.</li>
+                <li><i class="fas fa-circle-check text-success me-2"></i>Access virtual class recordings if absent.</li>
+            </ul>
+        </div>
+
+        <!-- Upcoming Exams -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-calendar-day text-danger me-2"></i>Upcoming Exams</h5>
+        <div class="glass-card mb-4 p-3 shadow-sm">
+            {% if upcoming_exams %}
+                {% for exam in upcoming_exams %}
+                <div class="bg-light p-3 rounded border mb-2.5">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark small text-truncate" style="max-width: 160px;">{{ exam['subject'] }}</span>
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill">{{ exam['exam_date'] }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2 text-secondary" style="font-size: 0.72rem;">
+                        <span><i class="fas fa-clock me-1"></i>{{ exam['start_time'] }} - {{ exam['end_time'] }}</span>
+                        <span><i class="fas fa-door-open me-1"></i>Room {{ exam['room'] }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-secondary mb-0 small text-center py-3">No upcoming exam schedule registered.</p>
+            {% endif %}
+        </div>
+
+        <!-- Campus Announcements -->
+        <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fas fa-bullhorn text-success me-2"></i>Announcements</h5>
+        <div class="glass-card p-3 shadow-sm">
+            {% if announcements %}
+                {% for announcement in announcements[:3] %}
+                <div class="border-bottom border-light border-opacity-10 pb-2.5 mb-2.5 last-border-none">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <small class="fw-bold text-primary">{{ announcement['title'] }}</small>
+                        <small class="text-muted" style="font-size: 0.65rem;">{{ announcement['date'].split(' ')[0] if announcement['date'] else '' }}</small>
+                    </div>
+                    <p class="text-muted small mb-0 mt-1">{{ announcement['content'][:90] }}{% if announcement['content']|length > 90 %}...{% endif %}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-secondary mb-0 small text-center py-3">No announcements posted.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Stripe Payments Mock Checkout Modal -->
+{% if fee_due > 0 %}
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content payment-modal-card border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark" id="paymentModalLabel">
+                    <i class="fab fa-stripe text-primary fa-2x me-2 align-middle"></i>Secure Fee Checkout
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="bg-light p-3 rounded-3 mb-4 border">
+                    <div class="d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">Student Account:</span>
+                        <span class="fw-bold text-dark">{{ student['name'] }} ({{ student['reg'] }})</span>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">College Dues Balance:</span>
+                        <span class="fw-bold text-dark">₹{{ "{:,.2f}".format(balance_college) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center small mt-1">
+                        <span class="text-muted">Exam Dues Balance:</span>
+                        <span class="fw-bold text-dark">₹{{ "{:,.2f}".format(balance_exam) }}</span>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('fees.pay_fee') }}" method="POST" id="payment-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="reg" value="{{ student['reg'] }}">
+
+                    <!-- Fee Type Selection -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Select Fee Category</label>
+                        <select class="form-select" name="fee_type" id="paymentFeeType" required>
+                            {% if balance_college > 0 %}
+                                <option value="College Fee" data-amount="{{ balance_college }}">College Tuition Fee (₹{{ "{:,.2f}".format(balance_college) }})</option>
+                            {% endif %}
+                            {% if balance_exam > 0 %}
+                                <option value="Semester Exam Fee" data-amount="{{ balance_exam }}">Semester Examination Fee (₹{{ "{:,.2f}".format(balance_exam) }})</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <!-- Payment Amount field -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Payment Amount (₹)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold text-muted">₹</span>
+                            <input type="number" step="0.01" class="form-control fw-bold" name="amount" id="paymentAmountInput" value="{% if balance_college > 0 %}{{ balance_college }}{% else %}{{ balance_exam }}{% endif %}" readonly required>
+                        </div>
+                    </div>
+
+                    <!-- Card Info Section -->
+                    <div class="border rounded-3 p-3 mb-4 bg-white shadow-inner">
+                        <label class="form-label small fw-bold text-secondary mb-2"><i class="fas fa-credit-card me-1"></i>Card Details (Stripe Test Mode)</label>
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="cardNumber" placeholder="Card Number" value="4242 4242 4242 4242" required>
+                            <label for="cardNumber" class="small">Card Number</label>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="cardExpiry" placeholder="MM/YY" value="12/28" required>
+                                    <label for="cardExpiry" class="small">Expiry Date</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-floating">
+                                    <input type="password" class="form-control" id="cardCvc" placeholder="CVC" value="999" required>
+                                    <label for="cardCvc" class="small">CVC</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Process Button -->
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm d-flex align-items-center justify-content-center" id="paySubmitBtn">
+                        <i class="fas fa-lock me-2 text-warning"></i>
+                        <span id="payBtnText">Authorize Mock Payment</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Render Subject Marks Bar Chart
+        const performanceCtx = document.getElementById('studentPerformanceChart').getContext('2d');
+        const labelsStr = document.getElementById('studentPerformanceChart').dataset.labels || '';
+        const marksStr = document.getElementById('studentPerformanceChart').dataset.marks || '';
+        
+        const labels = labelsStr.split(',').filter(l => l.trim() !== '');
+        const marks = marksStr.split(',').map(m => parseInt(m) || 0);
+
+        const gradient = performanceCtx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(139, 92, 246, 0.85)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.4)');
+
+        const performanceChart = new Chart(performanceCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Marks Obtained',
+                    data: marks,
+                    backgroundColor: gradient,
+                    borderColor: '#8b5cf6',
+                    borderWidth: 1,
+                    borderRadius: 8,
+                    maxBarThickness: 32
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#94a3b8', font: { family: 'Inter' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8', font: { family: 'Inter', size: 10 } }
+                    }
+                }
+            }
+        });
+
+        // Sync payment amounts depending on fee selection
+        const feeSelect = document.getElementById('paymentFeeType');
+        const amountInput = document.getElementById('paymentAmountInput');
+        if (feeSelect && amountInput) {
+            feeSelect.addEventListener('change', function() {
+                const selectedOption = feeSelect.options[feeSelect.selectedIndex];
+                const amount = selectedOption.getAttribute('data-amount') || '0';
+                amountInput.value = amount;
+            });
+        }
+
+        // Mock payment processing button flow
+        const paymentForm = document.getElementById('payment-form');
+        const payBtn = document.getElementById('paySubmitBtn');
+        const payText = document.getElementById('payBtnText');
+        if (paymentForm && payBtn && payText) {
+            paymentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                payBtn.disabled = true;
+                payText.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing with Stripe...';
+                
+                setTimeout(function() {
+                    paymentForm.submit();
+                }, 1500); // 1.5 second mock delay
+            });
+        }
+    });
+</script>
+{% endblock %}

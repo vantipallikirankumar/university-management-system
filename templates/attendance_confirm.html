@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Verify QR Code Token | UMS{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4 mt-2">
+    <div class="col-12">
+        <h3 class="fw-bold text-dark"><i class="fas fa-key me-2 text-primary"></i> Classroom Attendance Verification</h3>
+        <p class="text-secondary mb-0">Confirm your session details and enter the 6-digit numeric token shown in the class to complete check-in.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card p-4 shadow-lg border border-purple border-opacity-15 position-relative overflow-hidden mb-4" style="border-radius: 20px;">
+            
+            <div class="text-center mb-4">
+                <span class="badge bg-purple px-3 py-2 rounded-pill fw-bold text-uppercase mb-2 text-white" style="background-color: var(--accent-primary);">
+                    Class Verification
+                </span>
+            </div>
+
+            <!-- Class Details -->
+            <div class="bg-light p-3 rounded-3 border mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary small">Subject Name:</span>
+                    <span class="fw-bold text-dark small text-end">{{ subject }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary small">Lecturer Name:</span>
+                    <span class="fw-bold text-dark small">{{ teacher_name }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary small">Branch / Sem:</span>
+                    <span class="fw-bold text-dark small">{{ branch }} Sem {{ semester }}</span>
+                </div>
+                <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                    <span class="text-secondary small">Remaining Check-in Time:</span>
+                    <span id="confirmCountdown" class="fw-extrabold text-danger small" data-remaining-seconds="{{ remaining_seconds }}">05:00</span>
+                </div>
+            </div>
+
+            <!-- Submission Form -->
+            <form action="{{ url_for('attendance.submit_qr_attendance') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="session_id" value="{{ session_id }}">
+                
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-uppercase text-secondary" style="letter-spacing: 0.5px;">6-Digit Class Token</label>
+                    <input type="text" name="token" class="form-control form-control-lg text-center fw-bold fs-3 text-monospace tracking-widest" 
+                           placeholder="123456" maxlength="6" required autocomplete="off"
+                           style="letter-spacing: 4px; text-transform: uppercase;" autofocus>
+                    <div class="form-text text-muted text-center mt-2 small">Enter the 6-digit numeric token shown on the teacher's screen.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm">
+                    <i class="fas fa-check-circle me-1"></i> Confirm & Submit Attendance
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const countdownEl = document.getElementById("confirmCountdown");
+        let remainingSeconds = parseInt(countdownEl.dataset.remainingSeconds);
+        
+        const timerInterval = setInterval(function() {
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                countdownEl.innerHTML = "EXPIRED";
+                countdownEl.classList.remove("text-danger");
+                countdownEl.classList.add("text-muted");
+                alert("This attendance session has expired!");
+                window.location.href = "/student";
+            } else {
+                remainingSeconds--;
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
+                countdownEl.innerHTML = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            }
+        }, 1000);
+    });
+</script>
+{% endblock %}

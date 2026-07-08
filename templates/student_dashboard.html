@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 200px;
+            height: 100vh;
+            background: #2c3e50;
+            position: fixed;
+            color: white;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 12px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+        }
+
+        .content {
+            margin-left: 200px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 6px;
+            box-shadow: 0 0 5px #ccc;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h3 style="text-align:center;">UMS</h3>
+
+        <a href="#">Dashboard</a>
+        <a href="#">Profile</a>
+        <a href="#">Timetable</a>
+        <a href="#">Attendance</a>
+        <a href="#">Assignments</a>
+        <a href="#">Courses</a>
+        <a href="#">Exams</a>
+        <a href="#">Messages</a>
+        <a href="#">Logout</a>
+
+    </div>
+
+
+    <div class="content">
+
+        <h2>Student Dashboard</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>Announcements</h3>
+                <p>No new announcements</p>
+            </div>
+
+            <div class="card">
+                <h3>Attendance</h3>
+                <p>Current Attendance: 85%</p>
+            </div>
+
+            <div class="card">
+                <h3>Assignments</h3>
+                <p>2 Pending Assignments</p>
+            </div>
+
+            <div class="card">
+                <h3>Next Class</h3>
+                <p>Computer Networks - 10:00 AM</p>
+            </div>
+
+            <div class="card">
+                <h3>Quote</h3>
+                <p>Success is not final, failure is not fatal.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

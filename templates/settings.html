@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, var(--sidebar-bg), #1e293b);">
+            <div class="card-body p-4 rounded-3">
+                <h3 class="mb-1 fw-bold text-white"><i class="fas fa-sliders-h me-2"></i> System Administration</h3>
+                <p class="mb-0 text-white-50">Configure global parameters, security policies, and automated workflows.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form action="{{ url_for('dashboard.save_settings') }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            
+            <!-- Security Config -->
+            <div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-dark"><i class="fas fa-shield-alt me-2 text-primary"></i>Login & Security</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-7">
+                            <label class="fw-bold text-dark d-block">Maximum Login Attempts</label>
+                            <small class="text-muted">Number of failed tries before an account is locked.</small>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="number" name="max_login_attempts" class="form-control bg-light border-0 fw-bold" value="{{ settings.max_login_attempts }}" min="1" max="20" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row align-items-center mb-0">
+                        <div class="col-md-7">
+                            <label class="fw-bold text-dark d-block">Session Timeout (Minutes)</label>
+                            <small class="text-muted">Inactive sessions will be terminated after this duration.</small>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <input type="number" name="session_timeout" class="form-control bg-light border-0 fw-bold" value="{{ settings.session_timeout }}" min="5" max="1440" required>
+                                <span class="input-group-text bg-light border-0 text-muted small">MIN</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automation Config -->
+            <div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-dark"><i class="fas fa-robot me-2 text-success"></i>Automation & Backups</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <label class="fw-bold text-dark d-block">Automatic Backups</label>
+                            <small class="text-muted">System will snapshot the database on successful Admin login.</small>
+                        </div>
+                        <div class="col-md-5 text-end">
+                            <div class="form-check form-switch d-inline-block">
+                                <input class="form-check-input" type="checkbox" name="backup_enabled" style="transform: scale(1.5);" {% if settings.backup_enabled == 'true' %}checked{% endif %}>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interface Config -->
+            <div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="m-0 fw-bold text-dark"><i class="fas fa-palette me-2 text-warning"></i>Interface & Appearance</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <label class="fw-bold text-dark d-block">Theme Toggle Options</label>
+                            <small class="text-muted">Allow users to switch between Light and Dark mode using the header theme switcher.</small>
+                        </div>
+                        <div class="col-md-5 text-end">
+                            <div class="form-check form-switch d-inline-block">
+                                <input class="form-check-input" type="checkbox" name="theme_toggle_enabled" style="transform: scale(1.5);" {% if settings.theme_toggle_enabled == 'true' %}checked{% endif %}>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mb-5">
+                <button type="reset" class="btn btn-light px-4 fw-bold border">Reset Changes</button>
+                <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">Save Global Settings</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info Sidebar -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4 rounded-4 bg-light border-start border-primary border-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-info-circle me-1"></i> Admin Note</h6>
+                <p class="small text-secondary mb-0">Changes to security parameters are applied immediately. Session timeout updates will affect users upon their next authentication session.</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-history me-2"></i> System Health</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Database Engine</div>
+                    <div class="text-dark fw-bold">SQLite 3.x (Local)</div>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Active Environment</div>
+                    <div class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">Production Ready</div>
+                </div>
+                <div class="mb-0">
+                    <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Security Layer</div>
+                    <div class="text-dark fw-bold"><i class="fas fa-lock me-1 text-muted"></i> CSRF & SeaSurf Protected</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

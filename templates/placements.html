@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Placements & Careers{% endblock %}
+{% block content %}
+<div class="row align-items-center mb-4 mt-2">
+    <div class="col-md-8">
+        <h3 class="fw-bold text-dark"><i class="fas fa-briefcase me-2 text-primary"></i> Placements & Careers</h3>
+        <p class="text-secondary mb-0">Discover job opportunities and campus placement drives.</p>
+    </div>
+    {% if session['role'] == 'admin' %}
+    <div class="col-md-4 text-end">
+        <button type="button" class="btn btn-primary fw-bold shadow-sm px-4 rounded-pill" data-bs-toggle="modal" data-bs-target="#addPlacementModal">
+            <i class="fas fa-plus-circle me-1"></i> Post New Job
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% for job in jobs %}
+    <div class="col-md-6 col-xl-4 mb-4">
+        <div class="card h-100 placement-card">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="bg-light rounded-3 p-2 text-center me-3 border" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-building fs-4 text-primary"></i>
+                    </div>
+                    <div>
+                        <h5 class="card-title fw-bold text-dark mb-0 text-truncate" style="max-width: 150px;">{{ job['company_name'] }}</h5>
+                        <small class="text-secondary fw-bold text-uppercase" style="font-size: 0.70rem;">Recruiting</small>
+                    </div>
+                </div>
+                <span class="badge bg-light text-dark border rounded-pill shadow-sm"><i class="fas fa-clock text-muted me-1"></i>{{ job['posted_at'].split(' ')[0] }}</span>
+            </div>
+            
+            <div class="card-body d-flex flex-column p-4">
+                <h5 class="fw-bold mb-3 text-gradient">{{ job['job_title'] }}</h5>
+                
+                <div class="mb-4 flex-grow-1">
+                    <div class="d-flex align-items-start mb-3">
+                        <i class="fas fa-info-circle mt-1 me-2 text-secondary"></i>
+                        <p class="card-text text-muted mb-0 small">
+                            <strong class="text-dark d-block">Description:</strong>
+                            {{ job['description'][:120] }}{% if job['description']|length > 120 %}...{% endif %}
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-start bg-light p-3 rounded-3 border">
+                        <i class="fas fa-user-graduate mt-1 me-2 text-success"></i>
+                        <p class="card-text text-muted mb-0 small fw-bold">
+                            <strong class="text-dark d-block mb-1 text-uppercase" style="font-size: 0.75rem;">Eligibility:</strong>
+                            {{ job['eligibility'] }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent border-top py-3 d-flex justify-content-between align-items-center">
+                <div class="small fw-bold px-2.5 py-1.5 rounded text-danger bg-danger bg-opacity-10 border border-danger border-opacity-20" style="font-size: 0.75rem;">
+                    <i class="fas fa-hourglass-half me-1"></i> {{ job['deadline'] }}
+                </div>
+                {% if session['role'] == 'student' %}
+                    {% if job['is_applied'] %}
+                        <button class="btn btn-sm btn-success fw-bold px-4 rounded-pill shadow-sm" disabled>
+                            <i class="fas fa-check-circle me-1"></i> Applied
+                        </button>
+                    {% else %}
+                        <button class="btn btn-sm btn-primary fw-bold px-4 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#applyModal{{ job['id'] }}">
+                            <i class="fas fa-paper-plane me-1"></i> Apply Now
+                        </button>
+                    {% endif %}
+                {% elif session['role'] in ['admin', 'teacher'] %}
+                    <button class="btn btn-sm btn-light border fw-bold px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#viewApplicantsModal{{ job['id'] }}">
+                        <i class="fas fa-users me-1 text-primary"></i> {{ job['applicant_count'] }} Applied
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if session['role'] == 'student' and not job['is_applied'] %}
+    <!-- Apply Modal -->
+    <div class="modal fade" id="applyModal{{ job['id'] }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title fw-bold text-dark">Apply for {{ job['company_name'] }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-secondary small mb-4">By clicking "Confirm Application", your profile details and academic records will be shared with the recruiting team.</p>
+                    <form action="{{ url_for('placements.apply_placement', job_id=job['id']) }}" method="POST">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <div class="bg-light p-3 rounded-3 mb-4 border">
+                            <div class="fw-bold text-dark">{{ job['job_title'] }}</div>
+                            <div class="small text-muted">{{ job['company_name'] }} &bull; {{ job['eligibility'] }}</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow">Confirm Application</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if session['role'] in ['admin', 'teacher'] %}
+    <!-- View Applicants Modal -->
+    <div class="modal fade" id="viewApplicantsModal{{ job['id'] }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content glass border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title fw-bold text-dark">Applicants: {{ job['company_name'] }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive rounded-3 overflow-hidden border">
+                        <table class="table table-hover align-middle mb-0" id="applicantsTable_{{ job['id'] }}">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Student Name</th>
+                                    <th>Reg ID</th>
+                                    <th>Academic Info</th>
+                                    <th class="pe-4 text-end">Applied At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in job['applicants'] %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">{{ app['name'] }}</div>
+                                        <a href="{{ url_for('placements.student_cv', reg=app['reg']) }}" class="small text-primary text-decoration-none fw-bold">
+                                            <i class="fas fa-file-pdf me-1"></i>View CV / Profile
+                                        </a>
+                                    </td>
+                                    <td class="text-secondary fw-bold">{{ app['reg'] }}</td>
+                                    <td class="small">
+                                        <div class="fw-bold text-dark">{{ app['branch'] }}</div>
+                                        <div class="text-muted">Semester {{ app['semester'] }}</div>
+                                    </td>
+                                    <td class="pe-4 text-end text-muted small fw-semibold">{{ app['applied_at'] }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted bg-transparent">No applications received yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4 fw-bold" data-bs-dismiss="modal">Close</button>
+                    {% if job['applicant_count'] > 0 %}
+                    <a href="{{ url_for('placements.export_applicants', job_id=job['id']) }}" class="btn btn-primary px-4 fw-bold">Export to CSV</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="col-12 text-center py-5 mt-4">
+        <div class="text-muted">
+            <i class="fas fa-briefcase fa-4x mb-4 opacity-25 text-primary"></i>
+            <h4 class="fw-bold text-dark">No active placements</h4>
+            <p class="mb-0 text-secondary">Check back later for new company drives and job opportunities!</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if session['role'] == 'admin' %}
+<!-- Add Placement Modal -->
+<div class="modal fade" id="addPlacementModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-plus-circle me-2 text-primary"></i>Post New Job / Drive</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('placements.add_placement') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Company Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-building"></i></span>
+                                <input type="text" name="company_name" class="form-control bg-light border-start-0 fw-bold text-dark" placeholder="e.g. Google, Microsoft" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary fw-bold small text-uppercase">Job Title / Role <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-briefcase text-muted"></i></span>
+                                <input type="text" name="job_title" class="form-control bg-light border-start-0 fw-bold text-dark" placeholder="e.g. Software Engineer" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Job Description <span class="text-danger">*</span></label>
+                        <textarea name="description" class="form-control bg-light" rows="4" placeholder="Describe the role, responsibilities, and benefits..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Eligibility Criteria <span class="text-danger">*</span></label>
+                        <input type="text" name="eligibility" class="form-control bg-light fw-bold text-dark" placeholder="e.g. B.Tech CS/IT, Min 7.5 CGPA, No Active Backlogs" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-secondary fw-bold small text-uppercase">Application Deadline <span class="text-danger">*</span></label>
+                        <input type="date" name="deadline" class="form-control bg-light fw-bold text-dark" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Publish Opportunity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        {% if session['role'] in ['admin', 'teacher'] %}
+            {% for job in jobs %}
+                if (document.getElementById("applicantsTable_{{ job['id'] }}")) {
+                    initializeEnterpriseTable("applicantsTable_{{ job['id'] }}", { pageSize: 5, searchable: true });
+                }
+            {% endfor %}
+        {% endif %}
+    });
+</script>
+{% endblock %}
+

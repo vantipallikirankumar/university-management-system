@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMS Registration</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 2rem 0;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--glass-shadow);
+            padding: 3rem;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h2 {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-floating .form-control, .form-floating .form-select {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-main) !important;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .form-floating .form-control:focus, .form-floating .form-select:focus {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: var(--accent-primary) !important;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2) !important;
+            color: var(--text-main) !important;
+        }
+
+        .form-floating label {
+            color: var(--text-muted) !important;
+        }
+
+        .form-floating .form-control:focus ~ label,
+        .form-floating .form-control:not(:placeholder-shown) ~ label {
+            color: var(--accent-primary) !important;
+            background: transparent !important;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            z-index: 10;
+        }
+
+        .btn-custom {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+            color: white;
+        }
+
+        .login-links a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .login-links a:hover {
+            color: var(--accent-secondary);
+        }
+
+        option {
+            background: var(--bg-surface-solid);
+            color: var(--text-main);
+        }
+        
+        .alert-glass {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--color-danger);
+            backdrop-filter: blur(5px);
+            border-radius: 12px;
+        }
+        
+        .alert-glass.alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--color-success);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card">
+        <div class="login-header">
+            <h2><i class="fas fa-user-plus me-2 text-info"></i>Register to {{ website_name }}</h2>
+            <p>Create a new account</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-glass alert-dismissible fade show text-center py-2" role="alert">
+            <small><i class="fas fa-exclamation-circle me-1"></i> {{ error }}</small>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" style="font-size: 0.7rem; padding: 0.8rem;"></button>
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="alert alert-glass alert-success alert-dismissible fade show text-center py-2" role="alert">
+            <small><i class="fas fa-check-circle me-1"></i> {{ success }}</small>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" style="font-size: 0.7rem; padding: 0.8rem;"></button>
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('auth.register') }}" method="POST" id="registerForm">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-floating mb-4 position-relative">
+                <select class="form-select" name="role" id="roleSelect" required onchange="toggleFields()">
+                    <option value="" disabled selected>Select Account Type...</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="admin">Administrator</option>
+                </select>
+                <label for="roleSelect">Account Type</label>
+            </div>
+
+            <!-- Common Name field (for Student/Teacher) -->
+            <div id="nameField" style="display: none;">
+                <div class="form-floating mb-4 position-relative">
+                    <input type="text" class="form-control" name="name" id="nameInput" placeholder="Full Name">
+                    <label for="nameInput">Full Name</label>
+                    <i class="fas fa-id-card input-icon"></i>
+                </div>
+            </div>
+
+            <!-- Student specific fields -->
+            <div id="studentFields" style="display: none;">
+                <div class="form-floating mb-4 position-relative">
+                    <input type="text" class="form-control" name="reg" id="regInput" placeholder="Registration Number">
+                    <label for="regInput">Registration Number</label>
+                    <i class="fas fa-hashtag input-icon"></i>
+                </div>
+            </div>
+
+            <!-- Admin/Teacher specific fields -->
+            <div id="usernameField" style="display: none;">
+                <div class="form-floating mb-4 position-relative">
+                    <input type="text" class="form-control" name="username" id="usernameInput" placeholder="Username">
+                    <label for="usernameInput">Username</label>
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-floating mb-4 position-relative">
+                <input type="password" class="form-control" name="password" id="passwordInput" placeholder="Password" required>
+                <label for="passwordInput">Password</label>
+                <i class="fas fa-lock input-icon"></i>
+            </div>
+
+            <button type="submit" class="btn btn-custom w-100 mb-4">
+                <i class="fas fa-user-check me-2"></i> Register Account
+            </button>
+
+            <div class="login-links text-center">
+                <a href="{{ url_for('auth.login') }}">Already have an account? <i class="fas fa-sign-in-alt ms-1"></i> Sign In</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleFields() {
+            const role = document.getElementById('roleSelect').value;
+            const nameField = document.getElementById('nameField');
+            const studentFields = document.getElementById('studentFields');
+            const usernameField = document.getElementById('usernameField');
+            
+            // Inputs
+            const nameInput = document.getElementById('nameInput');
+            const regInput = document.getElementById('regInput');
+            const usernameInput = document.getElementById('usernameInput');
+
+            if (role === 'student') {
+                nameField.style.display = 'block';
+                studentFields.style.display = 'block';
+                usernameField.style.display = 'none';
+                
+                nameInput.required = true;
+                regInput.required = true;
+                usernameInput.required = false;
+            } else if (role === 'teacher') {
+                nameField.style.display = 'block';
+                studentFields.style.display = 'none';
+                usernameField.style.display = 'block';
+                
+                nameInput.required = true;
+                regInput.required = false;
+                usernameInput.required = true;
+            } else if (role === 'admin') {
+                nameField.style.display = 'none';
+                studentFields.style.display = 'none';
+                usernameField.style.display = 'block';
+                
+                nameInput.required = false;
+                regInput.required = false;
+                usernameInput.required = true;
+            } else {
+                nameField.style.display = 'none';
+                studentFields.style.display = 'none';
+                usernameField.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

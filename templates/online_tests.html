@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% block title %}Online Tests - {{ website_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <h2 class="fw-bold m-0"><i class="fas fa-laptop-code me-2 text-primary"></i>Online Tests</h2>
+    {% if session.get('role') in ['admin', 'teacher'] %}
+    <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#createTestModal">
+        <i class="fas fa-plus me-2"></i>Create Test
+    </button>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    {% for test in tests %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 glass transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">
+                        <i class="fas fa-book-open me-1"></i> {{ test.subject }}
+                    </span>
+                    {% if session.get('role') == 'student' %}
+                        {% if test.status == 'graded' %}
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">
+                                <i class="fas fa-check-circle me-1"></i> Graded
+                            </span>
+                        {% elif test.status == 'submitted' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2">
+                                <i class="fas fa-clock me-1"></i> Under Review
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2">
+                                <i class="fas fa-exclamation-circle me-1"></i> Pending
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-info bg-opacity-10 text-info rounded-pill px-3 py-2">
+                            <i class="fas fa-users me-1"></i> {{ test.submission_count }} Submissions
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <h5 class="fw-bold mb-2">{{ test.title }}</h5>
+                <p class="text-muted small mb-3">
+                    <i class="fas fa-hourglass-half me-2"></i>Duration: {{ test.duration_minutes }} mins<br>
+                    <i class="fas fa-calendar-times me-2"></i>Deadline: {{ test.deadline }}
+                </p>
+                
+                <div class="mb-4 mt-auto">
+                    <small class="text-muted d-block mb-1">Target Audience:</small>
+                    <span class="badge bg-info bg-opacity-10 text-info rounded-pill px-2">
+                        {{ branches[test.target_branch] if test.target_branch in branches else 'All Branches' }}
+                    </span>
+                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2">
+                        {{ 'All Semesters' if test.target_semester == 0 else 'Sem ' ~ test.target_semester }}
+                    </span>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    {% if session.get('role') == 'student' %}
+                        {% if test.status == 'graded' %}
+                            <a href="{{ url_for('online_tests.view_graded_test', sub_id=test.sub_id) }}" class="btn btn-outline-primary flex-grow-1 rounded-pill">
+                                <i class="fas fa-eye me-2"></i>View Results
+                            </a>
+                        {% elif test.status == 'submitted' %}
+                            <button class="btn btn-secondary flex-grow-1 rounded-pill" disabled>
+                                <i class="fas fa-spinner me-2"></i>Review Pending
+                            </button>
+                        {% else %}
+                            <a href="{{ url_for('online_tests.take_test', test_id=test.id) }}" class="btn btn-primary flex-grow-1 rounded-pill">
+                                <i class="fas fa-play me-2"></i>Start Test
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('online_tests.manage_questions', test_id=test.id) }}" class="btn btn-outline-primary flex-grow-1 rounded-pill">
+                            <i class="fas fa-list-ol me-2"></i>Questions
+                        </a>
+                        <a href="{{ url_for('online_tests.view_submissions', test_id=test.id) }}" class="btn btn-primary flex-grow-1 rounded-pill">
+                            <i class="fas fa-inbox me-2"></i>Submissions
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% if session.get('role') == 'student' and test.status == 'graded' %}
+            <div class="card-footer bg-transparent border-0 px-4 pb-4 pt-0">
+                {% set score_percent = (test.obtained_marks / test.total_max_marks * 100) if test.total_max_marks > 0 else 0 %}
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-success score-progress" role="progressbar" data-percent="{{ score_percent }}"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small class="text-muted fw-bold">Score</small>
+                    <small class="text-success fw-bold">{{ test.obtained_marks }} / {{ test.total_max_marks }}</small>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <div class="bg-white rounded-4 shadow-sm p-5 glass">
+            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No tests available right now.</h5>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if session.get('role') in ['admin', 'teacher'] %}
+<!-- Create Test Modal -->
+<div class="modal fade" id="createTestModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass border-0 rounded-4">
+            <div class="modal-header border-0 p-4">
+                <h5 class="modal-title fw-bold">Create Online Test</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('online_tests.create_test') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small">Test Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Midterm Examination" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold small">Subject</label>
+                        <select name="subject" id="subjectSelect" class="form-select" onchange="updateTargetFields(this)" required>
+                            <option value="" disabled selected>Select Subject</option>
+                            {% for code, name in subjects.items() %}
+                            <option value="{{ name }}" 
+                                    data-branch="CSE" 
+                                    data-semester="{% if code == 'm1' %}1{% elif code == 'm2' %}2{% elif code == 'm3' %}5{% elif code == 'm4' %}4{% elif code == 'm5' %}5{% endif %}">
+                                {{ code }} - {{ name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary fw-bold small">Duration (Minutes)</label>
+                            <input type="number" name="duration_minutes" class="form-control" value="60" min="5" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary fw-bold small">Deadline</label>
+                            <input type="datetime-local" name="deadline" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary fw-bold small">Target Branch</label>
+                            <select name="target_branch" id="branchSelect" class="form-select" required>
+                                <option value="All">All Branches</option>
+                                {% for code, name in branches.items() %}
+                                <option value="{{ code }}">{{ code }} - {{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary fw-bold small">Target Semester</label>
+                            <select name="target_semester" id="semesterSelect" class="form-select" required>
+                                <option value="0">All Semesters</option>
+                                {% for i in range(1, 9) %}
+                                <option value="{{ i }}">Semester {{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Continue to Add Questions</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div id="js-data" 
+     data-curriculum='{{ curriculum | tojson | safe }}' 
+     data-subjects='{{ subjects | tojson | safe }}'
+     style="display:none;"></div>
+
+<script>
+(function() {
+    const jsData = document.getElementById('js-data');
+    const testCurriculum = JSON.parse(jsData.getAttribute('data-curriculum'));
+    const testSubjectsMap = JSON.parse(jsData.getAttribute('data-subjects'));
+
+    window.updateTargetFields = function(subjectEl) {
+        const selectedOption = subjectEl.options[subjectEl.selectedIndex];
+        if (!selectedOption || selectedOption.value === "") return;
+
+        const branch = selectedOption.getAttribute('data-branch');
+        const semester = selectedOption.getAttribute('data-semester');
+        
+        const form = subjectEl.closest('form');
+        const branchSelect = form.querySelector('[name="target_branch"]');
+        const semesterSelect = form.querySelector('[name="target_semester"]');
+        const titleInput = form.querySelector('[name="title"]');
+        
+        if (branch && branchSelect && branchSelect.value === "All") {
+            branchSelect.value = branch;
+        }
+        if (semester && semesterSelect && semesterSelect.value === "0") {
+            semesterSelect.value = semester;
+        }
+        
+        // Auto-populate title if empty or generic
+        if (titleInput && (titleInput.value === "" || titleInput.value.includes("Internal Test") || titleInput.value.includes("Assignment"))) {
+            titleInput.value = selectedOption.text.split(' - ').pop() + " Test";
+        }
+    };
+
+    window.filterSubjects = function(form) {
+        const branchSelect = form.querySelector('[name="target_branch"]');
+        const semesterSelect = form.querySelector('[name="target_semester"]');
+        if (!branchSelect || !semesterSelect) return;
+
+        const branch = branchSelect.value;
+        const semester = parseInt(semesterSelect.value);
+        const subjectSelect = form.querySelector('[name="subject"]');
+        if (!subjectSelect) return;
+
+        const currentSubject = subjectSelect.value;
+        
+        // Keep the "m" subjects as they are always available
+        let optionsHtml = '<option value="" disabled>Select Subject</option>';
+        
+        // Add m subjects
+        for (const [code, name] of Object.entries(testSubjectsMap)) {
+            const b = "CSE";
+            let s = "1";
+            if (code === "m2") s = "2";
+            else if (code === "m3") s = "5";
+            else if (code === "m4") s = "4";
+            else if (code === "m5") s = "5";
+            
+            optionsHtml += `<option value="${name}" data-branch="${b}" data-semester="${s}" ${currentSubject === name ? 'selected' : ''}>${code} - ${name}</option>`;
+        }
+        
+        // Add specific subjects from curriculum
+        if (branch !== "All" && semester !== 0) {
+            const deptSubjects = testCurriculum[branch] && testCurriculum[branch][semester] ? testCurriculum[branch][semester] : [];
+            deptSubjects.forEach(sub => {
+                optionsHtml += `<option value="${sub}" data-branch="${branch}" data-semester="${semester}" ${currentSubject === sub ? 'selected' : ''}>${sub}</option>`;
+            });
+        }
+        
+        subjectSelect.innerHTML = optionsHtml;
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            const branchSelect = form.querySelector('[name="target_branch"]');
+            const semesterSelect = form.querySelector('[name="target_semester"]');
+            
+            if (branchSelect && semesterSelect) {
+                branchSelect.addEventListener('change', () => window.filterSubjects(form));
+                semesterSelect.addEventListener('change', () => window.filterSubjects(form));
+            }
+        });
+
+        // Apply progress bar widths from data attributes
+        document.querySelectorAll('.score-progress').forEach(el => {
+            el.style.width = el.getAttribute('data-percent') + '%';
+        });
+    });
+})();
+</script>
+{% endblock %}
